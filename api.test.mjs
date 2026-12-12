@@ -129,7 +129,7 @@ test('지도는 허용된 HTTPS 주소만 열기',()=>{
  for(const url of ['http://map.kakao.com','https://map.kakao.com.example.org','javascript:alert(0)',''])assert.equal(mapUrl(url),null)
 })
 
-import {cuisines,filtered,parkingState} from './dining.js'
+import {cuisines,filtered,parkingState,searchTerms} from './dining.js'
 test('주차 가능 표시와 내 평점 필터, 거리순 누락값 처리',()=>{
  assert.equal(new Set(cuisines.flatMap(x=>x[1])).size,21)
  assert.equal(parkingState('주차 불가'),'no')
@@ -137,4 +137,18 @@ test('주차 가능 표시와 내 평점 필터, 거리순 누락값 처리',()=
  const list=[{parking:'주차 가능',mine:4},{parking:'주차 불가',mine:5,km:1},{parking:'가게 주차',mine:4.5,km:0.3}]
  assert.deepEqual(filtered(list,{parking:true,rating:4.5}),[list[2]])
  assert.deepEqual(filtered(list,{order:'가까운순'}),[list[2],list[1],list[0]])
+})
+
+test('지역과 메뉴를 분리하고 내 주변을 고르면 지역을 빼고 검색',()=>{
+ assert.equal(searchTerms('양평에서 국밥','',false),'양평 국밥')
+ assert.equal(searchTerms('양평에서 국밥','냉면',false),'양평 냉면')
+ assert.equal(searchTerms('양평에서 국밥','',true),'국밥')
+ assert.equal(searchTerms('','곰탕',true),'곰탕')
+ assert.equal(searchTerms('국밥','냉면',false),'냉면')
+})
+test('주차 불가와 주차 미확인 구분',()=>{
+ assert.equal(parkingState('가게 앞 4대'),'yes')
+ assert.equal(parkingState('주차 불가능'),'no')
+ assert.equal(parkingState('만차 시 문의'),'unknown')
+ assert.equal(parkingState(''),'unknown')
 })

@@ -5,8 +5,8 @@ const gym='내일 7시 동탄 헬스장 1시간',book='수특 영어 3강 들었
 const choices=[{id:'p3',label:'2027 수능특강 영어',sub:'EBS · 어제 2강까지 완료'},{id:'p5',label:'수능특강 영어독해연습',sub:'EBS · 진도 0강'},{id:'new',label:'수특 영어',sub:'새 강좌로 추가'}]
 const conflict={title:'저녁 식사',time:'19:30',end:'20:30',options:['move','cancel','keep'],moveTo:'20:00',moveAt:1797159600000,more:0}
 const meals=[
- {id:'m:213',type:'eat',name:'양평 옥천고읍 순대국',area:'양평군 옥천면',rating:{main:4.4,google:4.5},mine:4.5,visits:2,saved:false,parking:'주차 가능',carMin:14,menu:'순대국밥',kcal:640,protein:32},
- {id:'m:88',type:'eat',name:'개군 할머니 토종순대국',area:'양평군 개군면',rating:{main:4.2,google:4.3},parking:'주차장 넓음',carMin:19,menu:'토종순대국',kcal:680,protein:30},
+ {id:'m:213',type:'eat',name:'양평 옥천고읍 순대국',area:'양평군 옥천면',tag:'한식',links:[{t:'카카오맵',u:'https://map.kakao.com/link/search/'+encodeURIComponent('양평 국밥')},{t:'네이버 지도',u:'https://map.naver.com/p/search/'+encodeURIComponent('양평 국밥')}],rating:{main:4.4,google:4.5},mine:4.5,visits:2,saved:false,parking:'주차 가능',carMin:14,menu:'순대국밥',kcal:640,protein:32},
+ {id:'m:88',type:'eat',name:'개군 할머니 토종순대국',area:'양평군 개군면',tag:'한식',rating:{main:4.2,google:4.3},parking:'주차장 넓음',carMin:19,menu:'토종순대국',kcal:680,protein:30},
  {id:'ph:12',type:'pharmacy',name:'동탄 온누리약국',openNow:true,until:'23:00',walkMin:7,km:0.4,links:[]}]
 const model={day:{ymd:'2026-12-10'},weather:{ok:true,summary:'맑음 4° / 12°'},morning:['미세먼지 좋음 · 특보·공휴일 없음'],
  events:{today:[{title:'대치동 학원',time:'18:00',end:'20:00',place:'학원'},{title:'수면 계획 (기상까지 포함)',time:'01:00',end:'07:00'}],tomorrow:[]},
@@ -104,7 +104,7 @@ export function mockServer(options={}){
     if(action==='placeSave')places.push({alias:p.alias,name,type:id.startsWith('k:')?'place':'address'})
     return done
    }
-   case 'find':return {results:[...food,...places.map(x=>({name:x.alias,sub:x.name,type:'mine',id:'pl:'+x.alias}))].filter(x=>(p.filter==='all'||p.filter===x.type)&&(!p.q||p.q===demo.query||p.q.split(/\s+/).every(w=>[x.name,x.area,x.sub,x.menu].join(' ').includes(w))))}
+   case 'find':return {results:[...food,...places.map(x=>({name:x.alias,sub:x.name,type:'mine',id:'pl:'+x.alias}))].filter(x=>(p.filter==='all'||p.filter===x.type)&&(!p.q||p.q===demo.query||p.q===demo.query.replace('에서','')||p.q.split(/\s+/).every(w=>[x.name,x.area,x.sub,x.menu].join(' ').includes(w))))}
    case 'bookmark':return fail('아직 준비 중')
    case 'eatPick':{
     const list=food.filter(x=>x.type==='eat'&&p.ids.includes(x.id)).map(({id,name})=>({id,name}))

@@ -27,11 +27,21 @@ export function dishIcon(name){
  svg.append(path);return svg
 }
 export function parkingState(value=''){
- if(/불가|없음|금지|어려|불편|만차|불명|미상|확인|모름/.test(value))return /불가|없음|금지/.test(value)?'no':'unknown'
- return /가능|주차장|전용|유료|무료|발렛|대\b|가게 주차|넓음/.test(value)?'yes':'unknown'
+ if(/불가능|불가|없음|금지|어려|불편|만차|불명|미상|확인|모름/.test(value))return /불가|없음|금지/.test(value)?'no':'unknown'
+ return /가능|주차장|전용|유료|무료|발렛|\d+대|가게 주차|넓음/.test(value)?'yes':'unknown'
 }
 export function filtered(items,p){
  const list=items.filter(x=>(!p.parking||parkingState(x.parking)==='yes')&&(!p.rating||x.mine>=p.rating))
  const key={가까운순:x=>x.km==null?-Infinity:-x.km,평점순:x=>x.rating?.main??-1,'내 평점순':x=>x.mine??-1}[p.order]
  return key?list.sort((a,b)=>key(b)-key(a)):list
+}
+
+// A named region would override the location selected by the user.
+export function searchTerms(input,menu,near){
+ const words=input.trim().split(/\s+/)
+ const first=words[0].replace(/에서$/,'')
+ if(near)return menu||(words.length>1?words.slice(1).join(' '):input.trim())
+ if(!menu)return words.length>1?[first,...words.slice(1)].join(' '):input.trim()
+ const region=words.length===1&&cuisines.some(([,items])=>items.includes(first))?'':first
+ return [region,menu].filter(Boolean).join(' ')
 }

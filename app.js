@@ -1,6 +1,8 @@
 import {client,registration,stamp} from './api.js'
 import {get,set,open,queue} from './store.js'
-import {cuisines,dishIcon,parkingState,filtered} from './dining.js'
+import {icon} from './icons.js'
+import {restaurantCard} from './restaurant.js'
+import {cuisines,filtered,searchTerms} from './dining.js'
 import {summary,nutrients,missing,mapUrl} from './model.js'
 import {demo} from './mock/server.js'
 
@@ -500,14 +502,23 @@ async function find(root){
  bar.className='refine';applied.className='applied'
  cats.before(bar);cats.after(applied)
  controls.className='controls';section.before(controls)
- const row=make('div')
- row.className='search-row';field.parentNode.before(row);row.append(field.parentNode)
- action(row,'검색',()=>search(active)).className='lookup'
- action(row,'내 주변',()=>search(active,true))
+ header.classList.add('find-header')
+ const title=$('h1',root)
+ put(title,'맛집과 장소 찾기')
+ field.placeholder='동네와 메뉴, 약국, 내 장소 검색'
+ field.enterKeyHint='search'
+ const lookup=action(field.parentNode,'',()=>search(active,near))
+ lookup.className='lookup';lookup.setAttribute('aria-label','검색');lookup.append(icon('search'))
+ const scope=make('div')
+ scope.className='search-scope';scope.setAttribute('role','group');scope.setAttribute('aria-label','위치 범위')
+ bar.before(scope)
+ const around=action(scope,'내 주변 보기',()=>search(active,true))
+ const area=action(scope,'지역 검색',()=>search(active,false))
+ around.prepend(icon('near_me'));area.prepend(icon('public'))
  const filters={rating:0,parking:false,order:'추천순',menu:''}
  let lastResult,near=false
  function refresh(){
-  selected.clear();count();drawFilters()
+  drawFilters()
   if(lastResult)draw(lastResult)
  }
  function update(key,value){
@@ -524,8 +535,7 @@ async function find(root){
   add('닫기',close)
  }
  const rating=action(bar,'내 평점',()=>options('내 평점','rating',[[0,'전체'],[0.5,'평가한 곳'],[3.5,'3.5점 이상'],[4,'4.0점 이상'],[4.5,'4.5점 이상'],[5,'5.0점']]))
- const paw=clone($('header p span:last-child .material-symbols-outlined',cards[0]))
- rating.prepend(paw)
+ rating.prepend(icon('pets'))
  const menu=action(bar,'메뉴 ▾',()=>{
   const add=modal('메뉴 선택')
   for(const [name,items] of cuisines){
@@ -540,12 +550,18 @@ async function find(root){
  })
  const sort=action(bar,'추천순 ▾',()=>options('정렬','order',['추천순','평점순','내 평점순','가까운순'].map(v=>[v,v])))
  const park=action(bar,'주차',()=>update('parking',!filters.parking))
+ menu.prepend(icon('restaurant'))
+ sort.replaceChildren(icon('sort'),make('span','추천순 ▾'))
+ park.prepend(icon('local_parking'))
  function drawFilters(){
+  scope.hidden=active===1||active===2
+  around.setAttribute('aria-pressed',near)
+  area.setAttribute('aria-pressed',!near)
   const {rating:min,parking,order,menu:dish}=filters
   bar.hidden=active!==0
   const entries=[[rating,'rating',min?min===0.5?'평가한 곳':min.toFixed(1)+'점 이상':'',0],[menu,'menu',dish,''],[sort,'order',order==='추천순'?'':order,'추천순'],[park,'parking',parking?'주차 가능':'',false]]
   applied.replaceChildren(make('span','적용됨'))
-  put(sort,order+' ▾')
+  put(last(sort),order+' ▾')
   for(const [b,key,label,value] of entries){
    b.setAttribute('aria-pressed',!!label)
    if(label)action(applied,label+' ×',()=>update(key,value)).setAttribute('aria-label',label+' 해제')
@@ -566,36 +582,42 @@ async function find(root){
   for(const x of items)add(x.name,()=>mealDialog(x,pickId))
   add('닫기',close)
  })
- function count(){choose.hidden=!selected.size;choose.disabled=selected.size<2;put(choose,'후보 '+selected.size+'곳 중 선택')}
- function candidate(a,x){
-  const b=make('button','＋')
-  b.setAttribute('aria-label',x.name+' 후보 추가')
-  last($('header',a)).replaceWith(b);b.className='candidate'
-  b.setAttribute('aria-pressed','false')
+ const reset=action(controls,'비우기',()=>{selected.clear();count();if(lastResult)draw(lastResult)})
+ function count(){
+  reset.hidden=choose.hidden=!selected.size
+  choose.disabled=selected.size<2
+  put(choose,selected.size===1?'후보 1곳 · 한 곳 더 고르세요':'후보 '+selected.size+'곳 중 선택')
+ }
+ function candidate(x){
+  const b=make('button')
+  function mark(){
+   const on=selected.has(x.id)
+   b.className=on?'candidate selected':'candidate'
+   b.setAttribute('aria-pressed',on)
+   b.replaceChildren(icon(on?'check':'add'))
+   b.setAttribute('aria-label',x.name+(on?' 후보 제외':' 후보 추가'))
+  }
+  mark()
   bind(b,()=>{
    if(selected.has(x.id))selected.delete(x.id)
    else if(selected.size===10)return toast('후보는 10곳까지 골라 주세요')
    else selected.add(x.id)
-   const on=selected.has(x.id)
-   b.setAttribute('aria-pressed',on);b.classList.toggle('selected',on)
-   put(b,on?'✓':'＋');b.setAttribute('aria-label',x.name+(on?' 후보 제외':' 후보 추가'));count()
+   mark();count()
   })
+  return b
  }
  async function search(index,nearby=false){
-  const id=++seq;active=index;near=nearby;lastResult=null
+  const id=++seq;active=index;near=index===1||nearby;lastResult=null
+  put(title,['외식 찾기','문 연 약국','내 장소','전체 검색'][index])
   drawFilters()
   selected.clear();count();put(section,'찾는 중…')
   chips.forEach((x,i)=>{x.className=chips[3].className.replace(' chip','');x.classList.toggle('chip',i===index);x.setAttribute('aria-pressed',i===index)})
-  let q=field.value.trim()
-  if(index===0&&filters.menu){
-   const words=q.split(/\s+/)
-   const region=words.length>1?words[0].replace(/에서$/,''):cuisines.some(([,d])=>d.includes(q))?'':q
-   q=[region,filters.menu].filter(Boolean).join(' ')
-  }
+  const q=searchTerms(field.value,index===0?filters.menu:'',near&&index===0)
   const filter=['eat','pharmacy','mine','all'][index]
   let out
   try{
    const coords=nearby||index===1?await coordinates():{}
+   if(seq!==id)return
    out=await api.find({q,filter,...coords})
   }catch(e){
    if(seq!==id)return
@@ -608,40 +630,25 @@ async function find(root){
  }
  function draw(out){
   const results=active===0?filtered(out.results,filters):out.results
+  put(title,['외식','문 연 약국','내 장소','검색 결과'][active]+' '+results.length+'곳')
   section.replaceChildren()
   if(out.message||!results.length)section.append(make('p',out.message||'검색 결과가 없어요'))
   for(const x of results){
    if(x.type==='mine'){section.append(plain(x.name,x.sub));continue}
-   const a=clone(cards[x.type==='pharmacy'?2:x.visits?0:1])
-   a.hidden=false;a.classList.remove('hidden');section.append(a);put($('h2',a),x.name)
-   const sub=$('p',a),drive=[x.km!=null?x.km+' km':'',x.carMin!=null?'차로 '+x.carMin+'분':'',x.walkMin!=null?'걸어서 '+x.walkMin+'분':''].filter(Boolean).join(' · ')
+   const drive=[x.km!=null?x.km+' km':'',x.carMin!=null?'차로 '+x.carMin+'분':'',x.walkMin!=null?'걸어서 '+x.walkMin+'분':''].filter(Boolean).join(' · ')
    if(x.type==='pharmacy'){
+    const a=clone(cards[2]),sub=$('p',a)
+    a.hidden=false;a.classList.remove('hidden');section.append(a);put($('h2',a),x.name)
     put(sub,[x.openNow?'지금 영업 중':'영업 정보 확인 필요',x.until?'~'+x.until:'',drive,x.phone].filter(Boolean).join(' · '))
     if(!x.openNow)last(a).remove()
     bind(a,()=>directions(x,sub.textContent));continue
    }
-   if(x.visits){
-    sub.classList.add('visits')
-    put(first(sub),x.area)
-    ;[2,4].forEach((n,i)=>{const tag=sub.children[n];tag.replaceChildren(first(tag),String(i?x.mine!=null?Number(x.mine).toFixed(1):'—':x.visits))})
-   }else put(sub,[x.area,drive].filter(Boolean).join(' · '))
-   const [title,score,meal,footer]=children(a)
-   if(x.visits&&drive)sub.append(make('span',drive))
-   first(first(title)).replaceChildren(dishIcon(x.menu||x.name))
-   first(first(meal)).replaceChildren(dishIcon(x.menu||x.name))
-   candidate(a,x)
-   put(first(score),'★ 평점 '+(x.rating?.main??'—')+' · 구글 '+(x.rating?.google??'—'))
-   put(last(score),[x.parking,x.lot].filter(Boolean).join(' · '))
-   last(score).className='parking text-label-sm '+parkingState(x.parking)
-   put(last(first(meal)),x.menu)
-   put(last(meal),x.kcal!=null?[x.kcalPer,'약 '+x.kcal+' kcal',x.protein!=null?'단백질 약 '+x.protein+'g':''].filter(Boolean).join(' · '):'')
-   bind(first(footer),()=>directions(x,[x.area,drive,x.parking,x.lot].filter(Boolean).join(' · ')))
-   bind(put(last(footer),'일정에 담기'),()=>mealDialog(x))
+   section.append(restaurantCard(x,drive,{bind,action,candidate,dialog,modal,close,mealDialog,directions}))
   }
  }
  chips.forEach((c,i)=>bind(c,()=>{if(field.value===demo.query&&api.mock&&i!==0)field.value='';return search(i)}))
- field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search(active).catch(error)}
- field.onsearch=()=>{if(!field.value)search(active).catch(error)}
+ field.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)search(active,near).catch(error)}
+ field.onsearch=()=>{if(!field.value)search(active,near).catch(error)}
  count();drawFilters()
  if(api.mock)await search(0)
  else put(section,'지역과 메뉴를 입력하거나 내 주변을 눌러 주세요')
