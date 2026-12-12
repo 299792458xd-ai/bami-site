@@ -23,16 +23,118 @@ test('모의 요청 전 종류',async()=>{
  const api=client(null,{delay:0}),p={rid:'demo0006',text:'예시',at:stamp()}
  await api.enqueue(p);assert.ok((await api.enqueue(p)).dup)
  await api.process(p);assert.ok((await api.result(p)).done)
- await api.hold(p);await api.confirm(p);await api.undo(p);await api.retry(p);await api.discard(p)
+ await api.hold(p);await api.confirm(p);await api.undo(p);await api.retry({rid:'demo0005'});await api.discard({rid:'demo0005'})
  await assert.rejects(api.confirm({rid:'demo0001'}))
  await api.inbox();await api.today();await api.act({type:'todo',row:2});await api.night({carry:[3]})
  await api.places();await api.placeSearch({q:'동탄'});await api.placeHere()
  await api.placeSave({id:'a:demo',alias:'예시'});await api.placeRemove({alias:'예시'})
  const {id}=(await api.find({filter:'eat'})).results[0]
- await api.eatPick({ids:[id]});await api.eatFinal({id});await api.bookmark({id,on:true});await api.status()
+ await api.eatPick({ids:[id,'m:88']});await api.eatFinal({id});await assert.rejects(api.bookmark({id,on:true}));await api.status()
  assert.deepEqual(new Set(api.mock.history.map(h=>h.action)),new Set(actions))
 })
 test('인증 실패 및 오프라인',async()=>{
  await assert.rejects(client(null,{delay:0,unauthorized:true}).today(),{code:'unauthorized'})
  await assert.rejects(client(null,{delay:0,offline:true}).today())
+})
+
+import {summary,nutrients,missing,mapUrl} from './model.js'
+function fake(handler){
+ const seen=[]
+ const api=client({},{},async(_,options)=>{
+  const body=JSON.parse(options.body)
+  seen.push(body.action)
+  const result=handler(body)
+  return {ok:true,json:()=>({ok:true,ver:'v0.25.1',...result})}
+ })
+ return {api,seen}
+}
+test('확정 응답 누락은 결과만 재조회',async()=>{
+ for(const draft of [false,true]){
+  const {api,seen}=fake(p=>{
+   if(p.action==='confirm')throw Error()
+   return {done:true,draft,message:'확인'}
+  })
+  const result=api.confirm({rid:'request1'})
+  if(draft)await assert.rejects(result,/확정 여부/)
+  else assert.equal((await result).message,'확인')
+  assert.deepEqual(seen,['confirm','result'])
+ }
+})
+test('진도 변경은 응답이 없어도 자동 반복 금지',async()=>{
+ const {api,seen}=fake(()=>{throw Error()})
+ await assert.rejects(api.act({type:'lecture',row:3}))
+ assert.deepEqual(seen,['act'])
+})
+test('이전 서버에 연결하면 초안 생성 차단',async()=>{
+ const {api}=fake(()=>({ver:'v0.24.0'}))
+ await assert.rejects(api.inbox(),{code:'version'})
+ await assert.rejects(api.enqueue({rid:'request1'}),{code:'version'})
+})
+test('보류된 복합 입력은 선택 검증 후 한 번만 확정',async()=>{
+ const api=client(null,{delay:0}),p={rid:'compound',at:stamp(),text:'복합 예시'}
+ await api.enqueue(p)
+ const {items}=await api.process(p)
+ await api.hold(p)
+ assert.equal((await api.result(p)).status,'보류')
+ const payload={rid:p.rid,skip:[],picks:{1:'unknown'},conflicts:{}}
+ assert.deepEqual(missing(items,payload),[0,1])
+ await assert.rejects(api.confirm(payload))
+ payload.skip=[0];payload.picks[1]='new'
+ assert.equal((await api.confirm(payload)).results.length,2)
+ await assert.rejects(api.confirm(payload))
+ await api.undo(p)
+ assert.equal((await api.result(p)).status,'되돌림')
+})
+test('모두 제외하면 취소, 질문은 즉시 답변',async()=>{
+ const api=client(null,{delay:0}),p={rid:'question',text:'오늘 일정?',at:stamp()}
+ await api.enqueue(p)
+ assert.equal((await api.process(p)).draft,false)
+ assert.equal((await api.confirm({rid:'demo0001',skip:[0]})).status,'취소')
+})
+test('선택한 외식 후보만 초안으로 받고 같은 요청은 한 번만 접수',async()=>{
+ const api=client(null,{delay:0}),ids=(await api.find({filter:'eat'})).results.map(x=>x.id)
+ await assert.rejects(api.eatPick({ids:ids.slice(0,1)}))
+ const {pickId}=await api.eatPick({ids})
+ const p={pickId,rid:'meal0001',date:stamp().slice(0,10),time:'12:30',meal:'점심'}
+ await assert.rejects(api.eatFinal({...p,id:'ph:12'}))
+ p.id=ids[0]
+ assert.ok((await api.eatFinal(p)).draft)
+ await api.eatFinal(p)
+ assert.equal((await api.inbox()).items.filter(r=>r.rid===p.rid).length,1)
+})
+test('이월 대상만 변경하고 복습 채점 전달',async()=>{
+ const api=client(null,{delay:0})
+ assert.equal((await api.night({carry:[3]})).moved,1)
+ for(const grade of ['O','T','X']){
+  await api.act({row:3,type:'review',grade})
+  assert.equal((await api.today()).model.reviewItems[0].grade,grade)
+ }
+ const s=summary((await api.today()).model)
+ assert.deepEqual(s.open.map(x=>x.row),[2])
+ assert.equal(s.rate,'')
+})
+test('집계 누락과 0 구분, 일정 객체와 목표 범위 사용',()=>{
+ const m={todos:[{row:9}],events:{today:[]},today:['과거 형식'],diet:{kcal:0,protein:50},body:{target:{kcal:2000,protein:[120,150]}},weightTrend:{last:70,diff7:0},study:{lag:[{subject:'수학',lag:2}]}}
+ const s=summary(m)
+ assert.equal(s.rate,'');assert.deepEqual(s.events,[])
+ assert.deepEqual(s.delays,[['수학',2]])
+ assert.match(s.weight,/70 kg/)
+ assert.equal(nutrients(m,'kcal')[0],'0 kcal')
+ assert.equal(nutrients(m,'protein')[1],'목표 120~150 g')
+ assert.equal(nutrients({},'kcal')[0],'—')
+ assert.equal(summary({todos:[{done:true},{done:false}]}).rate,'50%')
+})
+test('지도는 허용된 HTTPS 주소만 열기',()=>{
+ assert.equal(mapUrl('https://map.kakao.com/link/search/example'),'https://map.kakao.com/link/search/example')
+ for(const url of ['http://map.kakao.com','https://map.kakao.com.example.org','javascript:alert(0)',''])assert.equal(mapUrl(url),null)
+})
+
+import {cuisines,filtered,parkingState} from './dining.js'
+test('주차 가능 표시와 내 평점 필터, 거리순 누락값 처리',()=>{
+ assert.equal(new Set(cuisines.flatMap(x=>x[1])).size,21)
+ assert.equal(parkingState('주차 불가'),'no')
+ assert.equal(parkingState('주차장 확인 필요'),'unknown')
+ const list=[{parking:'주차 가능',mine:4},{parking:'주차 불가',mine:5,km:1},{parking:'가게 주차',mine:4.5,km:0.3}]
+ assert.deepEqual(filtered(list,{parking:true,rating:4.5}),[list[2]])
+ assert.deepEqual(filtered(list,{order:'가까운순'}),[list[2],list[1],list[0]])
 })
