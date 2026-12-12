@@ -1,0 +1,8 @@
+CODEX_*.md
+API.md
+방향.md
+*.gs
+.env*
+node_modules/
+*.zip
+.DS_Store
