@@ -1,0 +1,431 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>바미 — 입력 · 보낸 문장</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'toss-bg': '#F2F4F6',
+        'toss-card': '#FFFFFF',
+        'toss-line': '#E5E8EB',
+        'toss-ink': '#191F28',
+        'toss-body': '#4E5968',
+        'toss-muted': '#57616D',
+        'toss-blue': '#4F46E5',
+        'on-toss-blue': '#FFFFFF',
+        'toss-blue-soft': '#EEF2FF',
+        'on-toss-blue-soft': '#4F46E5',
+        'indigo-tint': '#C7D2FE',
+        'on-indigo-tint': '#312E81',
+        'indigo-border': '#818CF8',
+        'toss-active-dark': '#333D4B',
+        'on-toss-active-dark': '#FFFFFF',
+        'toss-focus': '#F6FAFF',
+        'success': '#027A48',
+        'success-soft': '#E8F8F0',
+        'on-success-soft': '#027A48',
+        'error': '#B42318',
+        'error-soft': '#FEE4E2',
+        'on-error-soft': '#B42318',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'amber-icon': '#F59E0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-card': '12px',
+        'gutter-inner': '14px',
+        'page-px': '16px',
+        'card-pad': '20px',
+        'section-gap': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['23px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'progress-bar': '480ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'progress-bar': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'progress-bar': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-toss-bg text-toss-ink font-body break-keep antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col gap-gutter-card pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 상단 헤더 (공통 셸) -->
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <!-- 1줄: 브랜드 + 상태 알약 + 설정 -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-toss-blue text-on-toss-blue flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">바미</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <button id="network-toggle-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-card min-h-9 rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm transition-colors duration-state-change ease-state-change" aria-label="네트워크 상태 전환">
+            <span id="network-dot" class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wifi</span>
+            <span id="network-label" data-design-text-token="label-sm">연결됨</span>
+          </button>
+          <a href="../bami-status/BamiStatus.html" aria-label="바미 상태 보기" class="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-ink">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 2줄: 큰 제목 + 보조 상태 -->
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-toss-ink text-balance">무엇이든 말하거나<br>적어주세요</h1>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-muted tabular-nums shrink-0">음성·텍스트 통합</span>
+      </div>
+
+      <!-- 3줄: 말하기 & 글쓰기 통합 입력창 -->
+      <div class="flex flex-col gap-gutter-sm">
+        <label for="bami-input" class="sr-only">바미에게 보낼 문장</label>
+        <textarea id="bami-input" rows="2" placeholder="예: 내일 7시 동탄 헬스장 1시간" class="w-full p-page-px rounded-lg bg-toss-bg border-0 text-body-md text-toss-ink placeholder:text-toss-muted focus:ring-2 focus:ring-toss-blue resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-gutter-card">
+          <button id="voice-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-page-px rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-[transform,background-color,color] duration-state-change ease-state-change active:scale-[0.97]">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">mic</span>
+            <span data-design-text-token="label-lg">말하기</span>
+          </button>
+          <button id="send-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-page-px rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-[transform,background-color,color] duration-state-change ease-state-change active:scale-[0.97]">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">send</span>
+            <span data-design-text-token="label-lg">보내기</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4줄: iOS 세그먼트 컨트롤 (필터) -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="보낸 문장 필터" class="grid grid-cols-2 p-gutter-xs rounded-lg bg-toss-bg gap-gutter-xs">
+          <button role="tab" id="filter-all" aria-selected="true" tabindex="0" class="min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="tabular-nums">전체 4건</span>
+          </button>
+          <button role="tab" id="filter-action" aria-selected="false" tabindex="-1" class="min-h-10 rounded-md text-toss-body font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md" class="tabular-nums">확인 필요 2건</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 본문 -->
+    <main class="px-page-px flex flex-col gap-gutter-card">
+
+      <!-- 바로 "접수됨" 포커스 카드 -->
+      <section aria-label="방금 접수된 요청">
+        <article id="instant-receipt-card" class="bg-toss-focus border-2 border-toss-blue rounded-xl p-card-pad flex flex-col gap-gutter-card">
+          <div class="w-full h-1.5 rounded-full bg-toss-blue-soft overflow-hidden">
+            <div class="w-2/3 h-full rounded-full bg-toss-blue"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-10 h-10 rounded-md bg-toss-blue text-on-toss-blue flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bolt</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-toss-blue">접수됨 · 뒤에서 처리 중</span>
+                <p id="receipt-text" data-design-text-token="body-md" class="font-body text-body-md text-toss-ink">&#34;내일 7시 동탄 헬스장 1시간&#34;</p>
+              </div>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-muted tabular-nums shrink-0">방금</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- 오프라인 대기함 안내 카드 -->
+      <section aria-label="오프라인 저장 상태">
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-10 h-10 rounded-md bg-toss-bg text-toss-body flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">cloud_off</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">오프라인 대기함 1건</h2>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body">인터넷이 연결되면 자동으로 보냅니다</p>
+            </div>
+          </div>
+          <button id="sync-offline-btn" type="button" class="min-h-10 px-gutter-card rounded-md bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-md shrink-0">
+            <span data-design-text-token="label-md">지금 전송</span>
+          </button>
+        </article>
+      </section>
+
+      <!-- 보낸 문장 목록 -->
+      <section aria-label="보낸 문장 목록" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 data-design-text-token="label-md" class="font-label text-label-md text-toss-muted">최근 보낸 문장</h2>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-muted tabular-nums">오늘</span>
+        </div>
+
+        <!-- 카드 1: 확인 필요 (겹치는 일정) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-status="needs-action" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-warning-soft text-on-warning-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">event_upcoming</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">내일 7시 동탄 헬스장 1시간</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">오후 8:21 · 확인 필요</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-amber-icon text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="확인 필요">error</span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-toss-body">기존 &#39;저녁 식사&#39;와 겹쳐요</span>
+            <a href="../confirm-choose/ConfirmChoose.html" class="min-h-10 px-page-px rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-md inline-flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md">미리보기</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 카드 2: 선택 필요 (강좌 둘 중 고르기) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-status="needs-action" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">menu_book</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">수특 영어 3강 들었어</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">오후 7:45 · 선택 필요</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" aria-label="선택 필요">help</span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-toss-body">강좌가 2개 검색됐어요</span>
+            <a href="../confirm-choose/ConfirmChoose.html" class="min-h-10 px-page-px rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-md inline-flex items-center justify-center shrink-0">
+              <span data-design-text-token="label-md">눌러서 고르기</span>
+            </a>
+          </div>
+        </article>
+
+        <!-- 카드 3: 처리 완료 + 바로 되돌리기 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-status="done" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">restaurant</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">점심 닭가슴살 샐러드 먹음</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">오후 12:30 · 처리 완료</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="처리 완료">check_circle</span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-toss-body tabular-nums">식단 기록 (380 kcal · 단백질 34g)</span>
+            <button type="button" class="undo-inline-btn min-h-10 px-gutter-card rounded-lg bg-toss-bg text-toss-ink font-label text-label-md shrink-0">
+              <span data-design-text-token="label-md">되돌리기</span>
+            </button>
+          </div>
+        </article>
+
+        <!-- 카드 4: 오프라인 대기 중 -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" data-status="queued" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-bg text-toss-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">schedule_send</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">양평에서 국밥 먹을 곳</h3>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">오전 11:15 · 전송 대기</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[22px]" aria-label="전송 대기">cloud_queue</span>
+          </header>
+        </article>
+      </section>
+    </main>
+
+    <!-- 하단 반투명 탭 바 (5탭 공통 셸: 가운데 바미 메인) -->
+    <nav aria-label="주요 메뉴" class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-white/85 backdrop-blur-xl border-t border-toss-line rounded-t-xl px-gutter-sm py-gutter-sm">
+      <div class="grid grid-cols-5 items-end gap-gutter-xs">
+        <a href="../today-overview/TodayOverview.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">오늘</span>
+        </a>
+        <a href="../confirm-choose/ConfirmChoose.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <div class="relative inline-flex">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fact_check</span>
+            <span class="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-toss-blue text-on-toss-blue font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">대기</span>
+        </a>
+        <a href="BamiInput.html" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs text-toss-blue">
+          <span class="w-11 h-11 -mt-3 rounded-full bg-toss-blue text-on-toss-blue flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">바미</span>
+        </a>
+        <a href="../study-body/StudyBody.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">기록</span>
+        </a>
+        <a href="../search-dining/SearchDining.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">search</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">찾기</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var input = document.getElementById('bami-input');
+      var sendBtn = document.getElementById('send-btn');
+      var voiceBtn = document.getElementById('voice-btn');
+      var receiptText = document.getElementById('receipt-text');
+      var receiptCard = document.getElementById('instant-receipt-card');
+      var receiptLabel = receiptCard ? receiptCard.querySelector('span[data-design-text-token="label-md"]') : null;
+      var networkBtn = document.getElementById('network-toggle-btn');
+      var networkLabel = document.getElementById('network-label');
+      var networkDot = document.getElementById('network-dot');
+      var syncOfflineBtn = document.getElementById('sync-offline-btn');
+      var filterAll = document.getElementById('filter-all');
+      var filterAction = document.getElementById('filter-action');
+      var isOffline = false;
+
+      if (sendBtn && input && receiptText) {
+        sendBtn.addEventListener('click', function () {
+          var val = input.value.trim();
+          if (!val) return;
+          receiptText.textContent = '"' + val + '"';
+          if (receiptLabel) {
+            receiptLabel.textContent = isOffline ? '오프라인 저장됨 · 연결 후 자동 전송' : '접수됨 · 뒤에서 처리 중';
+          }
+          input.value = '';
+        });
+      }
+
+      if (voiceBtn && input) {
+        voiceBtn.addEventListener('click', function () {
+          input.value = '오늘 밤 1시에 자서 7시에 일어날 거야';
+          input.focus();
+        });
+      }
+
+      if (networkBtn) {
+        networkBtn.addEventListener('click', function () {
+          isOffline = !isOffline;
+          if (isOffline) {
+            networkBtn.className = 'inline-flex items-center gap-gutter-xs px-gutter-card min-h-9 rounded-full bg-error-soft text-on-error-soft font-label text-label-sm transition-colors duration-state-change ease-state-change';
+            networkDot.textContent = 'wifi_off';
+            networkLabel.textContent = '오프라인';
+          } else {
+            networkBtn.className = 'inline-flex items-center gap-gutter-xs px-gutter-card min-h-9 rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm transition-colors duration-state-change ease-state-change';
+            networkDot.textContent = 'wifi';
+            networkLabel.textContent = '연결됨';
+          }
+        });
+      }
+
+      if (syncOfflineBtn) {
+        syncOfflineBtn.addEventListener('click', function () {
+          var card = syncOfflineBtn.closest('article');
+          if (card) {
+            var h2 = card.querySelector('h2');
+            var p = card.querySelector('p');
+            if (h2) h2.textContent = '오프라인 대기함 0건';
+            if (p) p.textContent = '대기 중인 문장을 모두 보냈습니다';
+          }
+          syncOfflineBtn.disabled = true;
+          syncOfflineBtn.className = 'min-h-10 px-gutter-card rounded-md bg-toss-bg text-toss-muted font-label text-label-md shrink-0';
+          syncOfflineBtn.querySelector('span').textContent = '전송 완료';
+        });
+      }
+
+      document.querySelectorAll('.undo-inline-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('div');
+          var desc = row ? row.querySelector('span[data-design-text-token="body-md"]') : null;
+          if (desc) desc.textContent = '취소됐어요 · 식단에서 바로 뺐습니다';
+          btn.disabled = true;
+          btn.className = 'undo-inline-btn min-h-10 px-gutter-card rounded-lg bg-toss-bg text-toss-muted font-label text-label-md shrink-0';
+          btn.querySelector('span').textContent = '되돌림 완료';
+        });
+      });
+
+      function setFilter(mode) {
+        var items = document.querySelectorAll('.sent-item');
+        items.forEach(function (el) {
+          if (mode === 'all' || el.getAttribute('data-status') === 'needs-action') {
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+        if (mode === 'all') {
+          filterAll.setAttribute('aria-selected', 'true');
+          filterAction.setAttribute('aria-selected', 'false');
+          filterAll.className = 'min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change';
+          filterAction.className = 'min-h-10 rounded-md text-toss-body font-label text-label-md transition-colors duration-state-change ease-state-change';
+        } else {
+          filterAction.setAttribute('aria-selected', 'true');
+          filterAll.setAttribute('aria-selected', 'false');
+          filterAction.className = 'min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change';
+          filterAll.className = 'min-h-10 rounded-md text-toss-body font-label text-label-md transition-colors duration-state-change ease-state-change';
+        }
+      }
+
+      if (filterAll && filterAction) {
+        filterAll.addEventListener('click', function () { setFilter('all'); });
+        filterAction.addEventListener('click', function () { setFilter('action'); });
+      }
+    })();
+  </script>
+
+
+</body></html>

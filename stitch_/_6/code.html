@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="ko"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>바미 — 찾기 · 외식</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'toss-bg': '#F2F4F6',
+        'toss-card': '#FFFFFF',
+        'toss-line': '#E5E8EB',
+        'toss-ink': '#191F28',
+        'toss-body': '#4E5968',
+        'toss-muted': '#57616D',
+        'toss-blue': '#4F46E5',
+        'on-toss-blue': '#FFFFFF',
+        'toss-blue-soft': '#EEF2FF',
+        'on-toss-blue-soft': '#4F46E5',
+        'indigo-tint': '#C7D2FE',
+        'on-indigo-tint': '#312E81',
+        'indigo-border': '#818CF8',
+        'toss-active-dark': '#333D4B',
+        'on-toss-active-dark': '#FFFFFF',
+        'toss-focus': '#F6FAFF',
+        'success': '#027A48',
+        'success-soft': '#E8F8F0',
+        'on-success-soft': '#027A48',
+        'error': '#B42318',
+        'error-soft': '#FEE4E2',
+        'on-error-soft': '#B42318',
+        'warning': '#B45309',
+        'warning-soft': '#FEF3C7',
+        'on-warning-soft': '#92400E',
+        'amber-icon': '#F59E0B',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-card': '12px',
+        'gutter-inner': '14px',
+        'page-px': '16px',
+        'card-pad': '20px',
+        'section-gap': '24px',
+      },
+      fontFamily: {
+        'headline': ['"Noto Sans KR"', 'sans-serif'],
+        'title': ['"Noto Sans KR"', 'sans-serif'],
+        'body': ['"Noto Sans KR"', 'sans-serif'],
+        'label': ['"Noto Sans KR"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['23px', { lineHeight: '32px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['19px', { lineHeight: '26px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '23px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '160ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+        'progress-bar': '480ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'progress-bar': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-exit': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'progress-bar': 'cubic-bezier(0.22, 1, 0.36, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-toss-bg text-toss-ink font-body break-keep antialiased">
+  <div class="min-h-[884px] max-w-md mx-auto flex flex-col gap-gutter-card pb-28" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 상단 헤더 (공통 셸) -->
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-toss-blue text-on-toss-blue flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+          </div>
+          <span data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">바미</span>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <span class="inline-flex items-center gap-gutter-xs px-gutter-card min-h-9 rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">wifi</span>
+            <span data-design-text-token="label-sm">연결됨</span>
+          </span>
+          <a href="../bami-status/BamiStatus.html" aria-label="바미 상태 보기" class="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-ink">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">tune</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-toss-ink text-balance">문 연 약국, 맛집,<br>내 장소를 찾아요</h1>
+        <a href="../place-registration/PlaceRegistration.html" class="min-h-9 px-gutter-card rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-sm">장소 등록</span>
+        </a>
+      </div>
+
+      <!-- 검색창 -->
+      <label class="relative flex items-center">
+        <span class="sr-only">약국, 맛집, 장소 검색</span>
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-page-px text-toss-muted text-[20px] pointer-events-none">search</span>
+        <input type="search" value="양평에서 국밥" placeholder="약국, 맛집, 등록한 장소 검색" class="w-full min-h-12 pl-11 pr-page-px rounded-lg bg-toss-bg border-0 text-body-md text-toss-ink placeholder:text-toss-muted focus:ring-2 focus:ring-toss-blue">
+      </label>
+
+      <!-- 필터 칩 -->
+      <div class="grid grid-cols-4 gap-gutter-xs" id="search-filters">
+        <button type="button" data-cat="dining" class="cat-chip min-h-9 rounded-full bg-toss-active-dark text-on-toss-active-dark font-label text-label-sm">
+          <span data-design-text-token="label-sm">외식 3.5+</span>
+        </button>
+        <button type="button" data-cat="pharmacy" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span data-design-text-token="label-sm">문 연 약국</span>
+        </button>
+        <button type="button" data-cat="place" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span data-design-text-token="label-sm">내 장소</span>
+        </button>
+        <button type="button" data-cat="all" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span data-design-text-token="label-sm">전체</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 본문 -->
+    <main class="px-page-px flex flex-col gap-gutter-card">
+
+      <!-- 외식 후보 1 ("양평에서 국밥") — v2 카드 규칙 -->
+      <section aria-label="검색 결과" class="flex flex-col gap-gutter-card">
+        <article data-cat="dining" class="search-card bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">ramen_dining</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">양평 옥천고읍 순대국</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums flex items-center gap-gutter-xs">
+                  <span>양평군 옥천면</span>
+                  <span>·</span>
+                  <span class="inline-flex items-center gap-0.5 text-toss-ink"><span class="material-symbols-outlined text-[14px]" aria-hidden="true">check</span>2</span>
+                  <span>·</span>
+                  <span class="inline-flex items-center gap-0.5 text-toss-blue"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>4.5</span>
+                </p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[20px]" aria-label="북마크">bookmark_border</span>
+          </header>
+
+          <!-- 외부 평점 + 주차 요약 -->
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-body tabular-nums">★ 카카오 4.4 · 구글 4.5</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success tabular-nums">주차 가능 · 차로 14분</span>
+          </div>
+
+          <!-- 대표 메뉴 + 칼로리 -->
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-toss-body text-[18px]" aria-hidden="true">soup_kitchen</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-toss-ink">순대국밥</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-muted tabular-nums">640 kcal · 단백질 32g</span>
+          </div>
+
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" class="min-h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span data-design-text-token="label-lg">길찾기</span>
+            </button>
+            <button type="button" class="pick-dining-btn min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span data-design-text-token="label-lg">일정·식단에 담기</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 외식 후보 2 -->
+        <article data-cat="dining" class="search-card bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true">rice_bowl</span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">개군 할머니 토종순대국</h2>
+                <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">양평군 개군면 · 차로 19분</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[20px]" aria-label="북마크">bookmark_border</span>
+          </header>
+
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-body tabular-nums">★ 카카오 4.2 · 구글 4.3</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-success">주차장 넓음</span>
+          </div>
+
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-toss-body text-[18px]" aria-hidden="true">soup_kitchen</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md text-toss-ink">토종순대국</span>
+            </div>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-toss-muted tabular-nums">680 kcal · 단백질 30g</span>
+          </div>
+
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" class="min-h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span data-design-text-token="label-lg">길찾기</span>
+            </button>
+            <button type="button" class="pick-dining-btn min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span data-design-text-token="label-lg">일정·식단에 담기</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 지금 문 연 약국 -->
+        <article data-cat="pharmacy" class="search-card bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true">local_pharmacy</span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-toss-ink">동탄 온누리약국</h2>
+              <p data-design-text-token="label-md" class="font-label text-label-md text-toss-body tabular-nums">지금 영업 중 (~23:00) · 차로 6분</p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-toss-blue text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-label="영업 중">check_circle</span>
+        </article>
+      </section>
+    </main>
+
+    <!-- 하단 반투명 탭 바 (5탭 공통 셸: 가운데 바미 메인) -->
+    <nav aria-label="주요 메뉴" class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-white/85 backdrop-blur-xl border-t border-toss-line rounded-t-xl px-gutter-sm py-gutter-sm">
+      <div class="grid grid-cols-5 items-end gap-gutter-xs">
+        <a href="../today-overview/TodayOverview.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">today</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">오늘</span>
+        </a>
+        <a href="../confirm-choose/ConfirmChoose.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <div class="relative inline-flex">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fact_check</span>
+            <span class="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-toss-blue text-on-toss-blue font-label text-label-sm flex items-center justify-center tabular-nums">2</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">대기</span>
+        </a>
+        <a href="../bami-input/BamiInput.html" class="flex flex-col items-center justify-center gap-gutter-xs text-on-indigo-tint">
+          <span class="w-11 h-11 -mt-3 rounded-full bg-toss-blue-soft border border-indigo-border text-on-toss-blue-soft flex items-center justify-center">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">pets</span>
+          </span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">바미</span>
+        </a>
+        <a href="../study-body/StudyBody.html" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">monitoring</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">기록</span>
+        </a>
+        <a href="SearchDining.html" aria-current="page" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-blue">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">search</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">찾기</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      document.querySelectorAll('.pick-dining-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          btn.className = 'pick-dining-btn min-h-12 rounded-lg bg-indigo-tint border border-indigo-border text-on-indigo-tint font-label text-label-lg';
+          btn.querySelector('span').textContent = '일정에 추가됨 ✓';
+        });
+      });
+
+      var chips = document.querySelectorAll('.cat-chip');
+      chips.forEach(function (chip) {
+        chip.addEventListener('click', function () {
+          chips.forEach(function (c) {
+            c.className = 'cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm';
+          });
+          chip.className = 'cat-chip min-h-9 rounded-full bg-toss-active-dark text-on-toss-active-dark font-label text-label-sm';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>
