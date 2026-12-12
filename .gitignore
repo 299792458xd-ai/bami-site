@@ -6,3 +6,5 @@ API.md
 node_modules/
 *.zip
 .DS_Store
+CLAUDE_HANDOFF.md
+*인수인계*.md
