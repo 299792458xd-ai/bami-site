@@ -1,1 +1,966 @@
-<!doctype html><html lang="ko"><meta charset="utf-8"><title>바미</title><h1>바미</h1><p>화면 준비 중</p></html>
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer"><meta name="theme-color" content="#4F46E5">
+<title>바미</title><link rel="icon" href="./icon.svg"><link rel="stylesheet" href="./style.css"><link rel="manifest" href="./manifest.webmanifest"><link rel="apple-touch-icon" href="./icon.png">
+<script type="module" src="./app.js"></script></head>
+<body class="bg-toss-bg text-toss-ink font-body break-keep antialiased">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-pets-fill" viewBox="0 -960 960 960"><path d="M169.86-485Q132-485 106-511.14t-26-64Q80-613 106.14-639t64-26Q208-665 234-638.86t26 64Q260-537 233.86-511t-64 26ZM291-681.14q-26-26.14-26-64T291.14-809q26.14-26 64-26T419-808.86q26 26.14 26 64T418.86-681q-26.14 26-64 26T291-681.14Zm250 0q-26-26.14-26-64T541.14-809q26.14-26 64-26T669-808.86q26 26.14 26 64T668.86-681q-26.14 26-64 26T541-681.14ZM789.86-485Q752-485 726-511.14t-26-64Q700-613 726.14-639t64-26Q828-665 854-638.86t26 64Q880-537 853.86-511t-64 26ZM266-75q-42 0-69-31.53-27-31.52-27-74.47 0-42 25.5-74.5T250-318q22-22 41-46.5t36-50.5q29-44 65-82t88-38q52 0 88.5 38t65.5 83q17 26 35.5 50t40.5 46q29 30 54.5 62.5T790-181q0 42.95-27 74.47Q736-75 694-75q-54 0-107-9t-107-9q-54 0-107 9t-107 9Z"/></symbol>
+<symbol id="i-wifi-fill" viewBox="0 -960 960 960"><path d="M417-154q-27-27-27-63t27-63q27-27 63-27t63 27q27 27 27 63t-27 63q-27 27-63 27t-63-27ZM232-357l-63-63q70-70 146.5-105T480-560q88 0 164.5 35T791-420l-63 63q-61-61-123-87t-125-26q-63 0-125 26t-123 87ZM63-526 0-589q93-95 216.5-153T480-800q140 0 263.5 58T960-589l-63 63q-88-84-192.5-134T480-710q-120 0-224.5 50T63-526Z"/></symbol>
+<symbol id="i-tune" viewBox="0 -960 960 960"><path d="M427-120v-225h60v83h353v60H487v82h-60Zm-307-82v-60h247v60H120Zm187-166v-82H120v-60h187v-84h60v226h-60Zm120-82v-60h413v60H427Zm166-165v-225h60v82h187v60H653v83h-60Zm-473-83v-60h413v60H120Z"/></symbol>
+<symbol id="i-mic" viewBox="0 -960 960 960"><path d="M408-453.92q-29-30.91-29-75.08v-251q0-41.67 29.44-70.83Q437.88-880 479.94-880t71.56 29.17Q581-821.67 581-780v251q0 44.17-29 75.08Q523-423 480-423t-72-30.92ZM480-651Zm-30 531v-136q-106-11-178-89t-72-184h60q0 91 64.29 153t155.5 62q91.21 0 155.71-62Q700-438 700-529h60q0 106-72 184t-178 89v136h-60Zm59.5-376.5Q521-510 521-529v-251q0-17-11.79-28.5T480-820q-17.42 0-29.21 11.5T439-780v251q0 19 11.5 32.5T480-483q18 0 29.5-13.5Z"/></symbol>
+<symbol id="i-send" viewBox="0 -960 960 960"><path d="M120-160v-640l760 320-760 320Zm60-93 544-227-544-230v168l242 62-242 60v167Zm0 0v-457 457Z"/></symbol>
+<symbol id="i-bolt" viewBox="0 -960 960 960"><path d="m393-165 279-335H492l36-286-253 366h154l-36 255Zm-73 85 40-280H160l360-520h80l-40 320h240L400-80h-80Zm154-396Z"/></symbol>
+<symbol id="i-cloud_off" viewBox="0 -960 960 960"><path d="M818-56 703-171H248q-88 0-148-59T40-377q0-80 50.5-134T217-577q2-14 6.5-31.5T236-640L70-806l42-42L861-99l-43 43ZM248-231h397L285-591q-11 15-14.5 34t-3.5 37h-19q-62 0-105 39.5t-43 101q0 61.5 43 105T248-231Zm216-181Zm390 210-47-47q25-17 39-38t14-50q0-43-31-73.5T755-441h-67v-81q0-88-61-147.5T478.47-729q-28.47 0-60.97 9T358-691l-42-42q36-29 77.5-42.5T478-789q111 0 190.5 79T748-520v21q72-1 122 45t50 117q0 35-16.5 73.5T854-202ZM583-470Z"/></symbol>
+<symbol id="i-event_upcoming" viewBox="0 -960 960 960"><path d="M566-80v-60h214v-430H180v220h-60v-410q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H566ZM320-14l-42-42 113-114H50v-60h341L278-344l42-42 186 186L320-14ZM180-630h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+<symbol id="i-error-fill" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Z"/></symbol>
+<symbol id="i-menu_book" viewBox="0 -960 960 960"><path d="M560-574v-48q33-14 67.5-21t72.5-7q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-610q-38 0-73 9.5T560-574Zm0 220v-49q33-13.5 67.5-20.25T700-430q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-390q-38 0-73 9t-67 27Zm0-110v-48q33-14 67.5-21t72.5-7q26 0 51 4t49 10v44q-24-9-48.5-13.5T700-500q-38 0-73 9.5T560-464ZM248-300q53.57 0 104.28 12.5Q403-275 452-250v-427q-45-30-97.62-46.5Q301.76-740 248-740q-38 0-74.5 9.5T100-707v434q31-14 70.5-20.5T248-300Zm264 50q50-25 98-37.5T712-300q38 0 78.5 6t69.5 16v-429q-34-17-71.82-25-37.82-8-76.18-8-54 0-104.5 16.5T512-677v427Zm-30 90q-51-38-111-58.5T248-239q-36.54 0-71.77 9T106-208q-23.1 11-44.55-3Q40-225 40-251v-463q0-15 7-27.5T68-761q42-20 87.39-29.5 45.4-9.5 92.61-9.5 63 0 122.5 17T482-731q51-35 109.5-52T712-800q46.87 0 91.93 9.5Q849-781 891-761q14 7 21.5 19.5T920-714v463q0 27.89-22.5 42.45Q875-194 853-208q-34-14-69.23-22.5Q748.54-239 712-239q-63 0-121 21t-109 58ZM276-489Z"/></symbol>
+<symbol id="i-help" viewBox="0 -960 960 960"><path d="M511-258q11-11 11-27t-11-27q-11-11-27-11t-27 11q-11 11-11 27t11 27q11 11 27 11t27-11Zm-62-135h59q0-26 6.5-47.5T555-490q31-26 44-51t13-55q0-53-34.5-85T486-713q-49 0-86.5 24.5T345-621l53 20q11-28 33-43.5t52-15.5q34 0 55 18.5t21 47.5q0 22-13 41.5T508-512q-30 26-44.5 51.5T449-393Zm31 313q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+<symbol id="i-restaurant" viewBox="0 -960 960 960"><path d="M285-80v-368q-52-11-88.5-52.5T160-600v-280h60v280h65v-280h60v280h65v-280h60v280q0 58-36.5 99.5T345-448v368h-60Zm415 0v-320H585v-305q0-79 48-127t127-48v800h-60Z"/></symbol>
+<symbol id="i-check_circle-fill" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Z"/></symbol>
+<symbol id="i-schedule_send" viewBox="0 -960 960 960"><path d="M120-160v-640l664 280h-59q-24 0-45.5 1t-37.5 4L180-710v168l242 62-242 60v167l282-118q-8 17-13.5 39.5T441-295L120-160Zm436 24.5Q500-191 500-269q0-79 56-135t134-56q78 0 134 56t56 135q0 78-56 133.5T690-80q-78 0-134-55.5ZM760-166l29-31-82-82v-120h-41v139l94 94ZM180-371v-339 457-118Z"/></symbol>
+<symbol id="i-cloud" viewBox="0 -960 960 960"><path d="M251-160q-88 0-149.5-61.5T40-371q0-78 50-137t127-71q20-97 94-158.5T482-799q112 0 189 81.5T748-522v24q72-2 122 46.5T920-329q0 69-50 119t-119 50H251Zm0-60h500q45 0 77-32t32-77q0-45-32-77t-77-32h-63v-84q0-91-61-154t-149-63q-88 0-149.5 63T267-522h-19q-62 0-105 43.5T100-371q0 63 44 107t107 44Zm229-260Z"/></symbol>
+<symbol id="i-today" viewBox="0 -960 960 960"><path d="M284-338.18q-28-28.19-28-69Q256-448 284.18-476q28.19-28 69-28Q394-504 422-475.82q28 28.19 28 69Q450-366 421.82-338q-28.19 28-69 28Q312-310 284-338.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Z"/></symbol>
+<symbol id="i-fact_check" viewBox="0 -960 960 960"><path d="M132-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h696q24 0 42 18t18 42v600q0 24-18 42t-42 18H132Zm0-60h696v-600H132v600Zm68-100h200v-80H200v80Zm382-80 198-198-57-57-141 142-57-57-56 57 113 113Zm-382-80h200v-80H200v80Zm0-160h200v-80H200v80Zm-68 420v-600 600Z"/></symbol>
+<symbol id="i-monitoring" viewBox="0 -960 960 960"><path d="M120-120v-76l60-60v136h-60Zm165 0v-236l60-60v296h-60Zm165 0v-296l60 61v235h-60Zm165 0v-235l60-60v295h-60Zm165 0v-396l60-60v456h-60ZM120-356v-85l280-278 160 160 280-281v85L560-474 400-634 120-356Z"/></symbol>
+<symbol id="i-search" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+<symbol id="i-calendar_month" viewBox="0 -960 960 960"><path d="M180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Zm0-490h600v-130H180v130Zm0 0v-130 130Zm300 230q-17 0-28.5-11.5T440-440q0-17 11.5-28.5T480-480q17 0 28.5 11.5T520-440q0 17-11.5 28.5T480-400Zm-188.5-11.5Q280-423 280-440t11.5-28.5Q303-480 320-480t28.5 11.5Q360-457 360-440t-11.5 28.5Q337-400 320-400t-28.5-11.5ZM640-400q-17 0-28.5-11.5T600-440q0-17 11.5-28.5T640-480q17 0 28.5 11.5T680-440q0 17-11.5 28.5T640-400ZM480-240q-17 0-28.5-11.5T440-280q0-17 11.5-28.5T480-320q17 0 28.5 11.5T520-280q0 17-11.5 28.5T480-240Zm-188.5-11.5Q280-263 280-280t11.5-28.5Q303-320 320-320t28.5 11.5Q360-297 360-280t-11.5 28.5Q337-240 320-240t-28.5-11.5ZM640-240q-17 0-28.5-11.5T600-280q0-17 11.5-28.5T640-320q17 0 28.5 11.5T680-280q0 17-11.5 28.5T640-240Z"/></symbol>
+<symbol id="i-add_circle" viewBox="0 -960 960 960"><path d="M453-280h60v-166h167v-60H513v-174h-60v174H280v60h173v166Zm27.27 200q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol>
+<symbol id="i-swap_horiz" viewBox="0 -960 960 960"><path d="M273-160 80-353l193-193 42 42-121 121h316v60H194l121 121-42 42Zm414-254-42-42 121-121H450v-60h316L645-758l42-42 193 193-193 193Z"/></symbol>
+<symbol id="i-radio_button_unchecked" viewBox="0 -960 960 960"><path d="M480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Z"/></symbol>
+<symbol id="i-undo" viewBox="0 -960 960 960"><path d="M259-200v-60h310q70 0 120.5-46.5T740-422q0-69-50.5-115.5T569-584H274l114 114-42 42-186-186 186-186 42 42-114 114h294q95 0 163.5 64T800-422q0 94-68.5 158T568-200H259Z"/></symbol>
+<symbol id="i-task_alt-fill" viewBox="0 -960 960 960"><path d="M480-80q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q63 0 119.5 18T704-812l-61 61q-36-21-77-33t-86-12q-131 0-223.5 92.5T164-480q0 131 92.5 223.5T480-164q131 0 223.5-92.5T796-480q0-17-1.5-32.5T790-543l68-68q11 31 16.5 63.5T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm-55-217L254-469l59-59 113 113 395-395 59 58-455 455Z"/></symbol>
+<symbol id="i-fact_check-fill" viewBox="0 -960 960 960"><path d="M132-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h696q24 0 42 18t18 42v600q0 24-18 42t-42 18H132Zm68-160h200v-80H200v80Zm382-80 198-198-57-57-141 142-57-57-56 57 113 113Zm-382-80h200v-80H200v80Zm0-160h200v-80H200v80Z"/></symbol>
+<symbol id="i-map" viewBox="0 -960 960 960"><path d="m612-120-263-93-179 71q-17 9-33.5-1T120-173v-558q0-13 7.5-23t19.5-15l202-71 263 92 178-71q17-8 33.5 1.5T840-788v565q0 11-7.5 19T814-192l-202 72Zm-34-75v-505l-196-66v505l196 66Zm60 0 142-47v-512l-142 54v505Zm-458-12 142-54v-505l-142 47v512Zm458-493v505-505Zm-316-66v505-505Z"/></symbol>
+<symbol id="i-my_location" viewBox="0 -960 960 960"><path d="M450-42v-75q-137-14-228-105T117-450H42v-60h75q14-137 105-228t228-105v-75h60v75q137 14 228 105t105 228h75v60h-75q-14 137-105 228T510-117v75h-60Zm244.5-223.5Q784-355 784-480t-89.5-214.5Q605-784 480-784t-214.5 89.5Q176-605 176-480t89.5 214.5Q355-176 480-176t214.5-89.5Zm-321-108Q330-417 330-480t43.5-106.5Q417-630 480-630t106.5 43.5Q630-543 630-480t-43.5 106.5Q543-330 480-330t-106.5-43.5ZM544-416q26-26 26-64t-26-64q-26-26-64-26t-64 26q-26 26-26 64t26 64q26 26 64 26t64-26Zm-64-64Z"/></symbol>
+<symbol id="i-location_on-fill" viewBox="0 -960 960 960"><path d="M529.5-510.59q20.5-20.59 20.5-49.5t-20.59-49.41q-20.59-20.5-49.5-20.5t-49.41 20.59q-20.5 20.59-20.5 49.5t20.59 49.41q20.59 20.5 49.5 20.5t49.41-20.59ZM480-80Q319-217 239.5-334.5T160-552q0-150 96.5-239T480-880q127 0 223.5 89T800-552q0 100-79.5 217.5T480-80Z"/></symbol>
+<symbol id="i-auto_awesome" viewBox="0 0 24 24"><path d="m19 9 1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25zm0 6-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25zm-7.5-5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zm-1.51 3.49L9 15.17l-.99-2.18L5.83 12l2.18-.99L9 8.83l.99 2.18 2.18.99-2.18.99z"/></symbol>
+<symbol id="i-home" viewBox="0 -960 960 960"><path d="M220-180h150v-250h220v250h150v-390L480-765 220-570v390Zm-60 60v-480l320-240 320 240v480H530v-250H430v250H160Zm320-353Z"/></symbol>
+<symbol id="i-more_horiz" viewBox="0 -960 960 960"><path d="M207.86-432Q188-432 174-446.14t-14-34Q160-500 174.14-514t34-14Q228-528 242-513.86t14 34Q256-460 241.86-446t-34 14Zm272 0Q460-432 446-446.14t-14-34Q432-500 446.14-514t34-14Q500-528 514-513.86t14 34Q528-460 513.86-446t-34 14Zm272 0Q732-432 718-446.14t-14-34Q704-500 718.14-514t34-14Q772-528 786-513.86t14 34Q800-460 785.86-446t-34 14Z"/></symbol>
+<symbol id="i-fitness_center" viewBox="0 -960 960 960"><path d="m550-84-42-42 142-142-382-382-142 142-42-42 56-58-56-56 85-85-42-42 42-42 43 41 84-84 56 56 58-56 42 42-142 142 382 382 142-142 42 42-56 58 56 56-86 86 42 42-42 42-42-42-84 84-56-56-58 56Z"/></symbol>
+<symbol id="i-school" viewBox="0 -960 960 960"><path d="M479-120 189-279v-240L40-600l439-240 441 240v317h-60v-282l-91 46v240L479-120Zm0-308 315-172-315-169-313 169 313 172Zm0 240 230-127v-168L479-360 249-485v170l230 127Zm1-240Zm-1 74Zm0 0Z"/></symbol>
+<symbol id="i-search-fill" viewBox="0 -960 960 960"><path d="M796-121 533-384q-30 26-70 40.5T378-329q-108 0-183-75t-75-181q0-106 75-181t182-75q106 0 180.5 75T632-585q0 43-14 83t-42 75l264 262-44 44ZM377-389q81 0 138-57.5T572-585q0-81-57-138.5T377-781q-82 0-139.5 57.5T180-585q0 81 57.5 138.5T377-389Z"/></symbol>
+<symbol id="i-wb_sunny" viewBox="0 -960 960 960"><path d="M450-810v-110h60v110h-60Zm0 770v-110h60v110h-60Zm360-410v-60h110v60H810Zm-770 0v-60h110v60H40Zm702-250-43-43 66-66 43 43-66 66ZM195-151l-43-43 66-66 43 43-66 66Zm570 0-66-66 43-43 66 66-43 43ZM218-700l-66-66 43-43 66 66-43 43Zm102.5 379.5Q255-386 255-480t65.5-159.5Q386-705 480-705t159.5 65.5Q705-574 705-480t-65.5 159.5Q574-255 480-255t-159.5-65.5ZM597-363q48-48 48-117t-48-117q-48-48-117-48t-117 48q-48 48-48 117t48 117q48 48 117 48t117-48ZM480-480Z"/></symbol>
+<symbol id="i-check_circle" viewBox="0 -960 960 960"><path d="m421-298 283-283-46-45-237 237-120-120-45 45 165 166Zm59 218q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+<symbol id="i-bedtime" viewBox="0 -960 960 960"><path d="M484-80q-84 0-157.5-32t-128-86.5Q144-253 112-326.5T80-484q0-146 93-257.5T410-880q-18 98 11 192.63 29 94.64 100 165.74 71 71.1 165.5 100.14Q781-392.45 880-410.47q-26 144.2-138 237.34Q630-80 484-80Zm0-60q100 0 182-57t132-145q-90-8-173-41.5T478.5-480Q415-543 382-625.5T341-797q-88 48-144.5 130.5T140-484q0 143.33 100.33 243.67Q340.67-140 484-140Zm-6-340Z"/></symbol>
+<symbol id="i-directions_car" viewBox="0 -960 960 960"><path d="M200-204v54q0 12.75-8.62 21.37Q182.75-120 170-120h-20q-12.75 0-21.37-8.63Q120-137.25 120-150v-324l85-256q5-14 16.5-22t26.5-8h464q15 0 26.5 8t16.5 22l85 256v324q0 12.75-8.62 21.37Q822.75-120 810-120h-21q-13 0-21-8.63-8-8.62-8-21.37v-54H200Zm3-330h554l-55-166H258l-55 166Zm-23 60v210-210Zm105.76 160q23.24 0 38.74-15.75Q340-345.5 340-368q0-23.33-15.75-39.67Q308.5-424 286-424q-23.33 0-39.67 16.26Q230-391.47 230-368.24q0 23.24 16.26 38.74 16.27 15.5 39.5 15.5ZM675-314q23.33 0 39.67-15.75Q731-345.5 731-368q0-23.33-16.26-39.67Q698.47-424 675.24-424q-23.24 0-38.74 16.26-15.5 16.27-15.5 39.5 0 23.24 15.75 38.74Q652.5-314 675-314Zm-495 50h600v-210H180v210Z"/></symbol>
+<symbol id="i-notifications_active" viewBox="0 -960 960 960"><path d="M120-566q0-90 40-165t107-125l36 48q-56 42-89.5 104.5T180-566h-60Zm660 0q0-75-33.5-137.5T657-808l36-48q67 50 107 125t40 165h-60ZM160-200v-60h80v-304q0-84 49.5-150.5T420-798v-22q0-25 17.5-42.5T480-880q25 0 42.5 17.5T540-820v22q81 17 130.5 83.5T720-564v304h80v60H160Zm320-302Zm0 422q-33 0-56.5-23.5T400-160h160q0 33-23.5 56.5T480-80ZM300-260h360v-304q0-75-52.5-127.5T480-744q-75 0-127.5 52.5T300-564v304Z"/></symbol>
+<symbol id="i-hotel" viewBox="0 -960 960 960"><path d="M40-200v-585h60v394h353v-309h322q59.81 0 102.41 42.59Q920-614.81 920-555v355h-60v-131H100v131H40Zm154.5-279.5Q164-510 164-555t30.5-75.5Q225-661 270-661t75.5 30.5Q376-600 376-555t-30.5 75.5Q315-449 270-449t-75.5-30.5ZM513-391h347v-164q0-35.06-24.97-60.03T775-640H513v249ZM302.5-522.5Q316-536 316-555t-13.5-32.5Q289-601 270-601t-32.5 13.5Q224-574 224-555t13.5 32.5Q251-509 270-509t32.5-13.5ZM270-555Zm243-85v249-249Z"/></symbol>
+<symbol id="i-schedule" viewBox="0 -960 960 960"><path d="m627-287 45-45-159-160v-201h-60v225l174 181ZM480-80q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-82 31.5-155t86-127.5Q252-817 325-848.5T480-880q82 0 155 31.5t127.5 86Q817-708 848.5-635T880-480q0 82-31.5 155t-86 127.5Q708-143 635-111.5T480-80Zm0-400Zm0 340q140 0 240-100t100-240q0-140-100-240T480-820q-140 0-240 100T140-480q0 140 100 240t240 100Z"/></symbol>
+<symbol id="i-today-fill" viewBox="0 -960 960 960"><path d="M284-338.18q-28-28.19-28-69Q256-448 284.18-476q28.19-28 69-28Q394-504 422-475.82q28 28.19 28 69Q450-366 421.82-338q-28.19 28-69 28Q312-310 284-338.18ZM180-80q-24 0-42-18t-18-42v-620q0-24 18-42t42-18h65v-60h65v60h340v-60h65v60h65q24 0 42 18t18 42v620q0 24-18 42t-42 18H180Zm0-60h600v-430H180v430Z"/></symbol>
+<symbol id="i-play_circle" viewBox="0 -960 960 960"><path d="m383-310 267-170-267-170v340Zm97 230q-82 0-155-31.5t-127.5-86Q143-252 111.5-325T80-480q0-83 31.5-156t86-127Q252-817 325-848.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 82-31.5 155T763-197.5q-54 54.5-127 86T480-80Zm0-60q142 0 241-99.5T820-480q0-142-99-241t-241-99q-141 0-240.5 99T140-480q0 141 99.5 240.5T480-140Zm0-340Z"/></symbol>
+<symbol id="i-monitor_weight" viewBox="0 -960 960 960"><path d="M480.5-489q50.5 0 84-33.5t33.5-84q0-50.5-33.5-84.5t-84-34q-50.5 0-84.5 34t-34 84.5q0 50.5 34 84t84.5 33.5ZM403-593q-6-6-6-14t6-14q6-6 14-6t14 6q6 6 6 14t-6 14q-6 6-14 6t-14-6Zm63 0q-6-6-6-14t6-14q6-6 14-6t14 6q6 6 6 14t-6 14q-6 6-14 6t-14-6Zm63 0q-6-6-6-14t6-14q6-6 14-6t14 6q6 6 6 14t-6 14q-6 6-14 6t-14-6ZM180-120q-24 0-42-18t-18-42v-600q0-24 18-42t42-18h600q24 0 42 18t18 42v600q0 24-18 42t-42 18H180Zm0-60h600v-600H180v600Zm0-600v600-600Z"/></symbol>
+<symbol id="i-monitoring-fill" viewBox="0 -960 960 960"><path d="M120-120v-76l60-60v136h-60Zm165 0v-236l60-60v296h-60Zm165 0v-296l60 61v235h-60Zm165 0v-235l60-60v295h-60Zm165 0v-396l60-60v456h-60ZM120-356v-85l280-278 160 160 280-281v85L560-474 400-634 120-356Z"/></symbol>
+<symbol id="i-add" viewBox="0 -960 960 960"><path d="M450-450H200v-60h250v-250h60v250h250v60H510v250h-60v-250Z"/></symbol>
+<symbol id="i-ramen_dining" viewBox="0 -960 960 960"><path d="M376-140h207v-56l36-15q74-31 121.5-80.5T808-400H152q20 59 68 109t120 80l36 15v56Zm-60 60v-78q-105-42-167-122T80-460h80v-340l720-80v50l-470 52v87h470v50H410v181h470q-6 100-69.5 180T643-158v78H316Zm-6-611h50v-82l-50 6v76Zm-100 0h50v-71l-50 6v65Zm100 231h50v-181h-50v181Zm-100 0h50v-181h-50v181Zm270 60Z"/></symbol>
+<symbol id="i-check" viewBox="0 -960 960 960"><path d="M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z"/></symbol>
+<symbol id="i-bookmark" viewBox="0 -960 960 960"><path d="M200-120v-665q0-24 18-42t42-18h440q24 0 42 18t18 42v665L480-240 200-120Zm60-91 220-93 220 93v-574H260v574Zm0-574h440-440Z"/></symbol>
+<symbol id="i-soup_kitchen" viewBox="0 -960 960 960"><path d="M211-420q7-12 10.5-26t3.5-34q0-35-20-75.5T185-625q0-11 2-25.5t12-29.5h50q-8 14-11 29t-3 26q0 34 20 72t20 73q0 20-3.5 34T261-420h-50Zm260 0q7-12 10.5-26t3.5-34q0-35-20-75.5T445-625q0-11 2-25.5t12-29.5h50q-8 14-11 29t-3 26q0 34 20 72t20 73q0 20-3.5 34T521-420h-50Zm-130 0q7-12 10.5-26t3.5-34q0-35-20-75.5T315-625q0-11 2-25.5t12-29.5h50q-8 14-11 29t-3 26q0 34 20 72t20 73q0 20-3.5 34T391-420h-50Zm49 340q-100 0-178-68.5T120-316q-2-14 6.5-24t23.5-10h450l45-433q5-41 36-69t73-28q46 0 78 32t32 78q0 9-1 23.5t-3 25.5l-59-8 1.5-17q1.5-17 1.5-24 0-21-14.5-35.5T754-820q-20 0-34 13t-16 32l-46 445q-11 106-87.5 178T390-80Zm0-60q65 0 119-39t80-111H188q26 72 81.5 111T390-140Zm0-150Z"/></symbol>
+<symbol id="i-rice_bowl" viewBox="0 -960 960 960"><path d="M320-80v-70q-105-42-172.5-130T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 112-67.5 200T640-150v70H320Zm70-399h180v-329q-22.33-6-44.67-9-22.33-3-45.08-3t-45.5 3Q412-814 390-808v329Zm-250 0h190v-306q-88 43-139 125.5T140-479Zm490 0h190q0-98-51-180.5T630-785v306ZM380-140h200v-51q79-34 143.5-90T811-419H149q23 82 87.5 138T380-191.23V-140Zm0 0h200-200Z"/></symbol>
+<symbol id="i-local_pharmacy" viewBox="0 -960 960 960"><path d="M120-120v-60l87-255-87-255v-60h527l62-170 68 27-52 143h115v60l-88 255 88 255v60H120Zm332-161h60v-124h124v-60H512v-124h-60v124H328v60h124v124ZM182-180h596l-88-255 88-255H182l88 255-88 255Zm298-255Z"/></symbol>
+<symbol id="i-arrow_back" viewBox="0 -960 960 960"><path d="m274-450 248 248-42 42-320-320 320-320 42 42-248 248h526v60H274Z"/></symbol>
+<symbol id="i-refresh" viewBox="0 -960 960 960"><path d="M480-160q-133 0-226.5-93.5T160-480q0-133 93.5-226.5T480-800q85 0 149 34.5T740-671v-129h60v254H546v-60h168q-38-60-97-97t-137-37q-109 0-184.5 75.5T220-480q0 109 75.5 184.5T480-220q83 0 152-47.5T728-393h62q-29 105-115 169t-195 64Z"/></symbol>
+<symbol id="i-error" viewBox="0 -960 960 960"><path d="M503.5-289.48q9.5-9.48 9.5-23.5t-9.48-23.52q-9.48-9.5-23.5-9.5t-23.52 9.48q-9.5 9.48-9.5 23.5t9.48 23.52q9.48 9.5 23.5 9.5t23.52-9.48ZM453-433h60v-253h-60v253Zm27.27 353q-82.74 0-155.5-31.5Q252-143 197.5-197.5t-86-127.34Q80-397.68 80-480.5t31.5-155.66Q143-709 197.5-763t127.34-85.5Q397.68-880 480.5-880t155.66 31.5Q709-817 763-763t85.5 127Q880-563 880-480.27q0 82.74-31.5 155.5Q817-252 763-197.68q-54 54.31-127 86Q563-80 480.27-80Zm.23-60Q622-140 721-239.5t99-241Q820-622 721.19-721T480-820q-141 0-240.5 98.81T140-480q0 141 99.5 240.5t241 99.5Zm-.5-340Z"/></symbol></svg>
+<div id="app">불러오는 중…</div><div role="status" id="notice" hidden></div><dialog></dialog>
+<template id="brand"><div class="flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm">
+          <div class="w-9 h-9 rounded-md bg-toss-blue text-on-toss-blue flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-pets-fill" /></svg></span>
+          </div>
+          <span class="font-title text-title-md text-toss-ink">바미</span>
+        </div>
+        <div class="flex items-center gap-gutter-sm">
+          <button id="network-toggle-btn" type="button" class="inline-flex items-center gap-gutter-xs px-gutter-card min-h-9 rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm transition-colors duration-state-change ease-state-change" aria-label="바미 연결 상태">
+            <span id="network-dot" class="material-symbols-outlined text-[16px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-wifi-fill" /></svg></span>
+            <span id="network-label">연결됨</span>
+          </button>
+          <a href="#settings" aria-label="설정" class="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-ink">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-tune" /></svg></span>
+          </a>
+        </div>
+      </div></template>
+<template id="tabs"><nav aria-label="주요 메뉴" class="fixed bottom-0 left-0 right-0 z-40 max-w-md mx-auto bg-white/85 backdrop-blur-xl border-t border-toss-line rounded-t-xl px-gutter-sm py-gutter-sm">
+      <div class="grid grid-cols-5 items-end gap-gutter-xs">
+        <a href="#today" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-today" /></svg></span>
+          <span class="font-label text-label-sm">오늘</span>
+        </a>
+        <a href="#inbox" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <div class="relative inline-flex">
+            <span class="material-symbols-outlined text-[22px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-fact_check" /></svg></span>
+            <span id="badge" class="absolute -top-1 -right-2 min-w-4 h-4 px-1 rounded-full bg-toss-blue text-on-toss-blue font-label text-label-sm flex items-center justify-center tabular-nums"></span>
+          </div>
+          <span class="font-label text-label-sm">대기</span>
+        </a>
+        <a href="#input" class="flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="w-11 h-11 -mt-3 rounded-full bg-toss-blue text-on-toss-blue flex items-center justify-center shadow-sm">
+            <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-pets-fill" /></svg></span>
+          </span>
+          <span class="font-label text-label-sm">바미</span>
+        </a>
+        <a href="#record" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-monitoring" /></svg></span>
+          <span class="font-label text-label-sm">기록</span>
+        </a>
+        <a href="#find" class="min-h-11 flex flex-col items-center justify-center gap-gutter-xs text-toss-muted">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-search" /></svg></span>
+          <span class="font-label text-label-sm">찾기</span>
+        </a>
+      </div>
+    </nav></template>
+<template id="page-input"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">무엇이든 말하거나<br>적어주세요</h1>
+        <span class="font-label text-label-sm text-toss-muted tabular-nums shrink-0 meta">음성·텍스트 통합</span>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <label for="bami-input" class="sr-only">바미에게 보낼 문장</label>
+        <textarea maxlength="500" id="bami-input" rows="2" class="w-full p-page-px rounded-lg bg-toss-bg border-0 text-body-md text-toss-ink placeholder:text-toss-muted focus:ring-2 focus:ring-toss-blue resize-none"></textarea>
+        <div class="grid grid-cols-2 gap-gutter-card">
+          <button id="voice-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-page-px rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-[transform,background-color,color] duration-state-change ease-state-change active:scale-[0.97]">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-mic" /></svg></span>
+            <span>말하기</span>
+          </button>
+          <button id="send-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 px-page-px rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-[transform,background-color,color] duration-state-change ease-state-change active:scale-[0.97]">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-send" /></svg></span>
+            <span>보내기</span>
+          </button>
+        </div>
+      </div>
+      <div>
+        <div role="tablist" aria-label="보낸 문장 필터" class="grid grid-cols-2 p-gutter-xs rounded-lg bg-toss-bg gap-gutter-xs">
+          <button role="tab" id="filter-all" aria-selected="true" tabindex="0" class="min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm transition-colors duration-state-change ease-state-change">
+            <span class="tabular-nums"></span>
+          </button>
+          <button role="tab" id="filter-action" aria-selected="false" tabindex="-1" class="min-h-10 rounded-md text-toss-body font-label text-label-md transition-colors duration-state-change ease-state-change">
+            <span class="tabular-nums"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section aria-label="방금 접수된 요청">
+        <article id="instant-receipt-card" class="bg-toss-focus border-2 border-toss-blue rounded-xl p-card-pad flex flex-col gap-gutter-card">
+          <div class="w-full h-1.5 rounded-full bg-toss-blue-soft overflow-hidden">
+            <div class="w-2/3 h-full rounded-full bg-toss-blue"></div>
+          </div>
+          <div class="flex items-center justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-10 h-10 rounded-md bg-toss-blue text-on-toss-blue flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-bolt" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-label text-label-md text-toss-blue">접수됨 · 뒤에서 처리 중</span>
+                <p id="receipt-text" class="font-body text-body-md text-toss-ink">""</p>
+              </div>
+            </div>
+            <span class="font-label text-label-sm text-toss-muted tabular-nums shrink-0">방금</span>
+          </div>
+        </article>
+      </section>
+      <section aria-label="오프라인 저장 상태">
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-10 h-10 rounded-md bg-toss-bg text-toss-body flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-cloud_off" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-toss-ink"></h2>
+              <p class="font-label text-label-md text-toss-body">인터넷이 연결되면 자동으로 보냅니다</p>
+            </div>
+          </div>
+          <button id="sync-offline-btn" type="button" class="min-h-10 px-gutter-card rounded-md bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-md shrink-0">
+            <span>지금 전송</span>
+          </button>
+        </article>
+      </section>
+      <section aria-label="보낸 문장 목록" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">최근 보낸 문장</h2>
+          <span class="font-label text-label-sm text-toss-muted tabular-nums">오늘</span>
+        </div>
+        <article data-status="needs-action" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-warning-soft text-on-warning-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-event_upcoming" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-amber-icon text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-label="확인 필요"><svg width="100%" height="100%" fill="currentColor"><use href="#i-error-fill" /></svg></span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-toss-body">기존 ''와 겹쳐요</span>
+            <a href="#inbox" class="min-h-10 px-page-px rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-md inline-flex items-center justify-center shrink-0">
+              <span>미리보기</span>
+            </a>
+          </div>
+        </article>
+        <article data-status="needs-action" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-menu_book" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" aria-label="선택 필요"><svg width="100%" height="100%" fill="currentColor"><use href="#i-help" /></svg></span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-toss-body"></span>
+            <a href="#inbox" class="min-h-10 px-page-px rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-md inline-flex items-center justify-center shrink-0">
+              <span>눌러서 고르기</span>
+            </a>
+          </div>
+        </article>
+        <article data-status="done" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-restaurant" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-label="처리 완료"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle-fill" /></svg></span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <span class="font-body text-body-md text-toss-body tabular-nums"></span>
+            <button type="button" class="undo-inline-btn min-h-10 px-gutter-card rounded-lg bg-toss-bg text-toss-ink font-label text-label-md shrink-0">
+              <span>되돌리기</span>
+            </button>
+          </div>
+        </article>
+        <article data-status="queued" class="sent-item bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-bg text-toss-muted flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-schedule_send" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[22px]" aria-label="전송 대기"><svg width="100%" height="100%" fill="currentColor"><use href="#i-cloud" /></svg></span>
+          </header>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-inbox"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">확정 전에 미리 보고<br>눌러서 골라주세요</h1>
+        <span class="font-label text-label-sm text-toss-muted tabular-nums shrink-0 meta"></span>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section aria-label="확정 전 미리보기" class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-toss-blue">캘린더 변경 미리보기</span>
+              <h2 class="font-headline text-headline-md text-toss-ink"></h2>
+            </div>
+            <span class="w-9 h-9 rounded-md bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-calendar_month" /></svg></span>
+            </span>
+          </header>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-blue-soft flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-toss-blue text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-add_circle" /></svg></span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-toss-blue-soft">새 일정 추가</span>
+                  <span class="font-label text-label-sm text-toss-ink tabular-nums"></span>
+                </div>
+              </div>
+              <span class="font-label text-label-sm text-on-toss-blue-soft shrink-0">우선 반영</span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-error-soft flex items-center justify-between gap-gutter-sm">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-error text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-swap_horiz" /></svg></span>
+                <div class="flex flex-col">
+                  <span class="font-label text-label-md text-on-error-soft">기존 일정 겹침</span>
+                  <span class="font-label text-label-sm text-toss-ink tabular-nums"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="border-t border-toss-line pt-gutter-card flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-toss-muted">기존 ''는 어떻게 할까요?</span>
+            <div class="grid grid-cols-3 gap-gutter-sm" id="overlap-choices">
+              <button type="button" data-choice="move" class="overlap-btn min-h-10 px-gutter-sm rounded-md bg-indigo-tint border border-indigo-border text-on-indigo-tint font-label text-label-sm">
+                <span class="tabular-nums"></span>
+              </button>
+              <button type="button" data-choice="cancel" class="overlap-btn min-h-10 px-gutter-sm rounded-md bg-toss-bg text-toss-body font-label text-label-sm">
+                <span>기존 취소</span>
+              </button>
+              <button type="button" data-choice="keep" class="overlap-btn min-h-10 px-gutter-sm rounded-md bg-toss-bg text-toss-body font-label text-label-sm">
+                <span>그대로 둠</span>
+              </button>
+            </div>
+          </div>
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" class="min-h-12 rounded-lg bg-toss-bg text-toss-body font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>보류하기</span>
+            </button>
+            <button id="confirm-calendar-btn" type="button" class="min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>캘린더에 확정</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+      <section aria-label="애매한 항목 선택" class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-toss-blue">눌러서 골라주세요</span>
+              <h2 class="font-headline text-headline-md text-toss-ink">""</h2>
+              <p class="font-label text-label-md text-toss-body"></p>
+            </div>
+          </header>
+          <div class="flex flex-col gap-gutter-sm" id="course-options">
+            <div role="button" tabindex="0" class="course-option bg-toss-focus border-2 border-toss-blue rounded-lg p-page-px flex items-center justify-between gap-gutter-card cursor-pointer">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+              <span class="option-icon material-symbols-outlined text-toss-blue text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle-fill" /></svg></span>
+            </div>
+            <div role="button" tabindex="0" class="course-option bg-toss-bg border border-toss-line rounded-lg p-page-px flex items-center justify-between gap-gutter-card cursor-pointer">
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+              <span class="option-icon material-symbols-outlined text-toss-muted text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-radio_button_unchecked" /></svg></span>
+            </div>
+          </div>
+          <button type="button" class="w-full min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+            <span>선택한 강좌로 기록</span>
+          </button>
+        </article>
+      </section>
+      <section aria-label="최근 처리 되돌리기" class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-10 h-10 rounded-md bg-toss-bg text-toss-ink flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-undo" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink"></h3>
+              <p id="undo-desc" class="font-label text-label-md text-toss-body tabular-nums"></p>
+            </div>
+          </div>
+          <button id="one-tap-undo-btn" type="button" class="min-h-10 px-page-px rounded-lg bg-error-soft text-on-error-soft font-label text-label-md shrink-0">
+            <span>되돌리기</span>
+          </button>
+        </article>
+      </section>
+      <section id="confirm-empty-state" aria-label="대기 항목 없음" hidden class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col items-center text-center gap-gutter-card">
+          <div class="w-12 h-12 rounded-full bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center">
+            <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-task_alt-fill" /></svg></span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-toss-ink">대기 중인 항목이 없어요</h2>
+            <p class="font-label text-label-md text-toss-body">새 문장을 보내면 여기에서 바로 확인할 수 있어요</p>
+          </div>
+          <a href="#input" class="min-h-10 px-page-px rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-md inline-flex items-center justify-center">
+            <span>바미에게 말하러 가기</span>
+          </a>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-places"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">자주 가는 장소를<br>등록해 두세요</h1>
+        <span class="font-label text-label-sm text-toss-muted tabular-nums shrink-0 meta"></span>
+      </div>
+      <div>
+        <div role="tablist" aria-label="장소 등록 방법" class="grid grid-cols-2 p-gutter-xs rounded-lg bg-toss-bg gap-gutter-xs">
+          <button role="tab" id="mode-map" aria-selected="true" tabindex="0" class="min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm inline-flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-map" /></svg></span>
+            <span>지도에서 고르기</span>
+          </button>
+          <button role="tab" id="mode-gps" aria-selected="false" tabindex="-1" class="min-h-10 rounded-md text-toss-body font-label text-label-md inline-flex items-center justify-center gap-gutter-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-my_location" /></svg></span>
+            <span>현재 위치</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section aria-label="새 장소 등록">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <div class="relative w-full h-44 rounded-lg bg-toss-bg border border-toss-line overflow-hidden flex flex-col items-center justify-center gap-gutter-sm">
+            <svg class="absolute inset-0 w-full h-full opacity-40" viewBox="0 0 360 176" fill="none" aria-hidden="true">
+              <path d="M0 44H360M0 88H360M0 132H360M72 0V176M144 0V176M216 0V176M288 0V176" stroke="#E5E8EB" stroke-width="1.5" />
+              <path d="M24 148L144 88L264 112L340 36" stroke="#1B64DA" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6" />
+            </svg>
+            <div class="relative z-10 flex flex-col items-center gap-gutter-xs">
+              <div class="w-11 h-11 rounded-full bg-toss-blue text-on-toss-blue flex items-center justify-center">
+                <span class="material-symbols-outlined text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-location_on-fill" /></svg></span>
+              </div>
+              <span id="selected-address" class="px-gutter-card py-gutter-xs rounded-full bg-toss-card text-toss-ink font-label text-label-md border border-toss-line"></span>
+            </div>
+          </div>
+          <div class="flex flex-col gap-gutter-sm">
+            <span class="font-label text-label-md text-toss-ink">부르는 이름</span>
+            <div class="flex flex-wrap gap-gutter-sm" id="nickname-chips">
+              <button type="button" class="nick-chip min-h-9 px-gutter-card rounded-full bg-toss-active-dark text-on-toss-active-dark font-label text-label-sm">
+                <span>헬스장</span>
+              </button>
+              <button type="button" class="nick-chip min-h-9 px-gutter-card rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+                <span>집</span>
+              </button>
+              <button type="button" class="nick-chip min-h-9 px-gutter-card rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+                <span>학원</span>
+              </button>
+              <button type="button" class="nick-chip min-h-9 px-gutter-card rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+                <span>독서실</span>
+              </button>
+            </div>
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="sr-only">직접 부르는 이름 입력</span>
+              <input id="place-nickname-input" type="text" placeholder="예: 집, 헬스장, 학원" class="w-full min-h-12 px-page-px rounded-lg bg-toss-bg border-0 text-body-md text-toss-ink placeholder:text-toss-muted focus:ring-2 focus:ring-toss-blue">
+            </label>
+          </div>
+          <button id="save-place-btn" type="button" class="w-full min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+            <span>이 장소로 등록</span>
+          </button>
+        </article>
+      </section>
+      <section aria-label="지역 이름 자동 인식 안내">
+        <article class="bg-toss-focus border border-toss-blue-soft rounded-xl p-card-pad flex items-center gap-gutter-card">
+          <div class="w-10 h-10 rounded-md bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-auto_awesome" /></svg></span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h2 class="font-title text-title-md text-toss-ink">지역 이름은 다시 묻지 않아요</h2>
+            <p class="font-label text-label-md text-toss-body">동탄, 양평처럼 지역만 말해도 바로 알아듣고 진행합니다.</p>
+          </div>
+        </article>
+      </section>
+      <section aria-label="등록된 장소 목록" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">등록된 내 장소</h2>
+          <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+        </div>
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-home" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink"></h3>
+              <p class="font-label text-label-md text-toss-body"></p>
+            </div>
+          </div>
+          <button type="button" class="min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-body inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-more_horiz" /></svg></span>
+          </button>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-fitness_center" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink"></h3>
+              <p class="font-label text-label-md text-toss-body"></p>
+            </div>
+          </div>
+          <button type="button" class="min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-body inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-more_horiz" /></svg></span>
+          </button>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-warning-soft text-on-warning-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-school" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink"></h3>
+              <p class="font-label text-label-md text-toss-body"></p>
+            </div>
+          </div>
+          <button type="button" class="min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-body inline-flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-more_horiz" /></svg></span>
+          </button>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-today"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">오늘 일정과 할 일을<br>한눈에 확인하세요</h1>
+        <span class="font-label text-label-sm text-toss-muted tabular-nums shrink-0 meta"></span>
+      </div>
+      <div>
+        <div role="tablist" aria-label="하루 정리 모드" class="grid grid-cols-2 p-gutter-xs rounded-lg bg-toss-bg gap-gutter-xs">
+          <button role="tab" id="tab-morning" aria-selected="true" aria-controls="panel-morning" tabindex="0" class="min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm">
+            <span>아침 정리</span>
+          </button>
+          <button role="tab" id="tab-night" aria-selected="false" aria-controls="panel-night" tabindex="-1" class="min-h-10 rounded-md text-toss-body font-label text-label-md">
+            <span>밤 정리</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section id="panel-morning" role="tabpanel" aria-labelledby="tab-morning" class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-wb_sunny" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-toss-ink tabular-nums"></h2>
+                <p class="font-label text-label-md text-toss-body">미세먼지 좋음 · 특보·공휴일 없음</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" aria-label="날씨 양호"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle" /></svg></span>
+          </header>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between">
+            <span class="font-body text-body-md text-toss-body"></span>
+            <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+          </div>
+        </article>
+      </section>
+      <section id="panel-night" role="tabpanel" aria-labelledby="tab-night" hidden class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-focus border-2 border-toss-blue rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between gap-gutter-card">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-toss-blue">밤 정리 · 내일 준비</span>
+              <h2 class="font-headline text-headline-md text-toss-ink"></h2>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-bedtime" /></svg></span>
+          </header>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-card flex items-center justify-between">
+              <span class="font-body text-body-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-toss-blue">내일로 이동</span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-card flex items-center justify-between">
+              <span class="font-body text-body-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-toss-blue">내일로 이동</span>
+            </div>
+          </div>
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" id="defer-btn" class="min-h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>내일로 넘기기</span>
+            </button>
+            <button type="button" id="confirm-tomorrow-btn" class="min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>내일 계획 확정</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+      <section aria-label="오늘 일정" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">오늘 일정</h2>
+          <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+        </div>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <div class="flex items-center justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-directions_car" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h3 class="font-title text-title-md text-toss-ink"></h3>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-blue text-[22px]" aria-label="출발 알림 설정됨"><svg width="100%" height="100%" fill="currentColor"><use href="#i-notifications_active" /></svg></span>
+          </div>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between">
+            <span class="font-body text-body-md text-toss-body tabular-nums"></span>
+            <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+          </div>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-bg text-toss-ink flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-hotel" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink">수면 계획 (기상까지 포함)</h3>
+              <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-toss-muted text-[22px]" aria-label="수면 일정"><svg width="100%" height="100%" fill="currentColor"><use href="#i-schedule" /></svg></span>
+        </article>
+      </section>
+      <section aria-label="오늘 할 일" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">할 일 · 눌러서 바로 체크</h2>
+          <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+        </div>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-sm">
+          <button type="button" class="todo-row w-full min-h-11 flex items-center justify-between gap-gutter-card text-left">
+            <div class="flex items-center gap-gutter-card">
+              <span class="todo-icon material-symbols-outlined text-toss-blue text-[24px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle-fill" /></svg></span>
+              <span class="todo-text font-body text-body-md text-toss-muted line-through">&amp; 비타민</span>
+            </div>
+            <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+          </button>
+          <div class="border-t border-toss-line"></div>
+          <button type="button" class="todo-row w-full min-h-11 flex items-center justify-between gap-gutter-card text-left">
+            <div class="flex items-center gap-gutter-card">
+              <span class="todo-icon material-symbols-outlined text-toss-muted text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-radio_button_unchecked" /></svg></span>
+              <span class="todo-text font-body text-body-md text-toss-ink"></span>
+            </div>
+            <span class="font-label text-label-sm text-toss-blue">공부</span>
+          </button>
+          <div class="border-t border-toss-line"></div>
+          <button type="button" class="todo-row w-full min-h-11 flex items-center justify-between gap-gutter-card text-left">
+            <div class="flex items-center gap-gutter-card">
+              <span class="todo-icon material-symbols-outlined text-toss-muted text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-radio_button_unchecked" /></svg></span>
+              <span class="todo-text font-body text-body-md text-toss-ink"></span>
+            </div>
+            <span class="font-label text-label-sm text-toss-muted">몸</span>
+          </button>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-record"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">공부 진도와 몸 상태를<br>바로 기록하세요</h1>
+        <span class="px-gutter-card py-gutter-xs rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm tabular-nums shrink-0 meta"></span>
+      </div>
+      <div>
+        <div role="tablist" aria-label="공부와 몸 전환" class="grid grid-cols-2 p-gutter-xs rounded-lg bg-toss-bg gap-gutter-xs">
+          <button role="tab" id="tab-study" aria-selected="true" aria-controls="panel-study" tabindex="0" class="min-h-10 rounded-md bg-toss-card text-toss-ink font-label text-label-md shadow-sm">
+            <span>공부</span>
+          </button>
+          <button role="tab" id="tab-body" aria-selected="false" aria-controls="panel-body" tabindex="-1" class="min-h-10 rounded-md text-toss-body font-label text-label-md">
+            <span>몸 · 식단</span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section id="panel-study" role="tabpanel" aria-labelledby="tab-study" class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-toss-ink">과목별 밀린 정도</h2>
+            <span class="font-label text-label-sm text-toss-muted">계획표 기준</span>
+          </header>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+              <span class="font-label text-label-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-error-soft flex items-center justify-between">
+              <span class="font-label text-label-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-on-error-soft tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-warning-soft flex items-center justify-between">
+              <span class="font-label text-label-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-on-warning-soft tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+              <span class="font-label text-label-md text-toss-ink"></span>
+              <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+            </div>
+          </div>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-toss-ink">오늘 들을 강의 &amp; 밀린 강의</h2>
+            <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+          </header>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-focus border border-toss-blue-soft flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-toss-ink"></span>
+                <span class="font-label text-label-sm text-on-error-soft"></span>
+              </div>
+              <span class="material-symbols-outlined text-toss-blue text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-play_circle" /></svg></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span class="font-title text-title-md text-toss-ink"></span>
+                <span class="font-label text-label-sm text-toss-muted"></span>
+              </div>
+              <span class="material-symbols-outlined text-toss-muted text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-play_circle" /></svg></span>
+            </div>
+          </div>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-toss-blue">복습 채점</span>
+              <h2 class="font-title text-title-md text-toss-ink"></h2>
+            </div>
+            <span id="grade-status" class="font-label text-label-sm text-toss-muted">선택 대기</span>
+          </header>
+          <div class="grid grid-cols-3 gap-gutter-sm" id="grade-buttons">
+            <button type="button" data-grade="맞음" class="grade-btn min-h-12 rounded-lg bg-indigo-tint border border-indigo-border text-on-indigo-tint font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>맞음</span>
+            </button>
+            <button type="button" data-grade="헷갈림" class="grade-btn min-h-12 rounded-lg bg-warning-soft text-on-warning-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>헷갈림</span>
+            </button>
+            <button type="button" data-grade="틀림" class="grade-btn min-h-12 rounded-lg bg-error-soft text-on-error-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>틀림</span>
+            </button>
+          </div>
+        </article>
+      </section>
+      <section id="panel-body" role="tabpanel" aria-labelledby="tab-body" hidden class="flex flex-col gap-gutter-card">
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-center justify-between">
+            <h2 class="font-title text-title-md text-toss-ink">오늘 식단 요약</h2>
+            <span class="font-label text-label-sm text-toss-blue tabular-nums">목표 대비</span>
+          </header>
+          <div class="grid grid-cols-2 gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-toss-muted">섭취 칼로리</span>
+              <span class="font-headline text-headline-md text-toss-ink tabular-nums"></span>
+              <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-toss-muted">단백질</span>
+              <span class="font-headline text-headline-md text-toss-ink tabular-nums"></span>
+              <span class="font-label text-label-sm text-toss-blue tabular-nums"></span>
+            </div>
+          </div>
+        </article>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <h2 class="font-title text-title-md text-toss-ink">수면 · 운동 · 체중</h2>
+          <div class="flex flex-col gap-gutter-sm">
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-toss-blue text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-bedtime" /></svg></span>
+                <span class="font-body text-body-md text-toss-ink">어젯밤 수면</span>
+              </div>
+              <span class="font-label text-label-lg text-toss-ink tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-toss-blue text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-fitness_center" /></svg></span>
+                <span class="font-body text-body-md text-toss-ink">이번 주 운동</span>
+              </div>
+              <span class="font-label text-label-lg text-toss-ink tabular-nums"></span>
+            </div>
+            <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+              <div class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-toss-blue text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-monitor_weight" /></svg></span>
+                <span class="font-body text-body-md text-toss-ink">체중 흐름</span>
+              </div>
+              <span class="font-label text-label-lg text-toss-ink tabular-nums"></span>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-find"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">문 연 약국, 맛집,<br>내 장소를 찾아요</h1>
+        <a href="#places" class="min-h-9 px-gutter-card rounded-full bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-sm inline-flex items-center gap-gutter-xs shrink-0">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-add" /></svg></span>
+          <span>장소 등록</span>
+        </a>
+      </div>
+      <label class="relative flex items-center">
+        <span class="sr-only">약국, 맛집, 장소 검색</span>
+        <span aria-hidden="true" class="material-symbols-outlined absolute left-page-px text-toss-muted text-[20px] pointer-events-none"><svg width="100%" height="100%" fill="currentColor"><use href="#i-search" /></svg></span>
+        <input type="search" placeholder="약국, 맛집, 등록한 장소 검색" class="w-full min-h-12 pl-11 pr-page-px rounded-lg bg-toss-bg border-0 text-body-md text-toss-ink placeholder:text-toss-muted focus:ring-2 focus:ring-toss-blue">
+      </label>
+      <div class="grid grid-cols-4 gap-gutter-xs" id="search-filters">
+        <button type="button" data-cat="dining" class="cat-chip min-h-9 rounded-full bg-toss-active-dark text-on-toss-active-dark font-label text-label-sm">
+          <span>외식 3.5+</span>
+        </button>
+        <button type="button" data-cat="pharmacy" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span>문 연 약국</span>
+        </button>
+        <button type="button" data-cat="place" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span>내 장소</span>
+        </button>
+        <button type="button" data-cat="all" class="cat-chip min-h-9 rounded-full bg-toss-bg text-toss-body font-label text-label-sm">
+          <span>전체</span>
+        </button>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section aria-label="검색 결과" class="flex flex-col gap-gutter-card">
+        <article data-cat="dining" class="search-card bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-ramen_dining" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-toss-ink"></h2>
+                <p class="font-label text-label-md text-toss-body tabular-nums flex items-center gap-gutter-xs">
+                  <span></span>
+                  <span>·</span>
+                  <span class="inline-flex items-center gap-0.5 text-toss-ink"><span class="material-symbols-outlined text-[14px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check" /></svg></span></span>
+                  <span>·</span>
+                  <span class="inline-flex items-center gap-0.5 text-toss-blue"><span class="material-symbols-outlined text-[14px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-pets-fill" /></svg></span></span>
+                </p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[20px]" aria-label="북마크"><svg width="100%" height="100%" fill="currentColor"><use href="#i-bookmark" /></svg></span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-toss-body tabular-nums"></span>
+            <span class="font-label text-label-sm text-success tabular-nums"></span>
+          </div>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-toss-body text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-soup_kitchen" /></svg></span>
+              <span class="font-body text-body-md text-toss-ink"></span>
+            </div>
+            <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+          </div>
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" class="min-h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>길찾기</span>
+            </button>
+            <button type="button" class="pick-dining-btn min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>일정·식단에 담기</span>
+            </button>
+          </footer>
+        </article>
+        <article data-cat="dining" class="search-card bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <header class="flex items-start justify-between gap-gutter-card">
+            <div class="flex items-center gap-gutter-card">
+              <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-rice_bowl" /></svg></span>
+              </div>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-title text-title-md text-toss-ink"></h2>
+                <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-toss-muted text-[20px]" aria-label="북마크"><svg width="100%" height="100%" fill="currentColor"><use href="#i-bookmark" /></svg></span>
+          </header>
+          <div class="flex items-center justify-between gap-gutter-sm">
+            <span class="font-label text-label-sm text-toss-body tabular-nums"></span>
+            <span class="font-label text-label-sm text-success"></span>
+          </div>
+          <div class="border-t border-toss-line pt-gutter-card flex items-center justify-between gap-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-toss-body text-[18px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-soup_kitchen" /></svg></span>
+              <span class="font-body text-body-md text-toss-ink"></span>
+            </div>
+            <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+          </div>
+          <footer class="grid grid-cols-2 gap-gutter-card">
+            <button type="button" class="min-h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>길찾기</span>
+            </button>
+            <button type="button" class="pick-dining-btn min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+              <span>일정·식단에 담기</span>
+            </button>
+          </footer>
+        </article>
+        <article data-cat="pharmacy" class="search-card bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-local_pharmacy" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-toss-ink"></h2>
+              <p class="font-label text-label-md text-toss-body tabular-nums"></p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-toss-blue text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-label="영업 중"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle-fill" /></svg></span>
+        </article>
+      </section>
+    </main>
+  </div></template>
+<template id="page-status"><div class="max-w-md mx-auto flex flex-col gap-gutter-card pb-28 min-h-screen">
+    <header class="bg-toss-card rounded-b-xl p-card-pad flex flex-col gap-gutter-card">
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <a href="#input" aria-label="뒤로 가기" class="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-ink">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-arrow_back" /></svg></span>
+        </a>
+        <span class="font-title text-title-md text-toss-ink">바미 연결 상태</span>
+        <button type="button" id="refresh-status-btn" aria-label="새로고침" class="inline-flex items-center justify-center min-h-9 min-w-9 rounded-md bg-toss-bg text-toss-ink">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-refresh" /></svg></span>
+        </button>
+      </div>
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h1 class="font-headline text-headline-lg text-toss-ink text-balance">조용히 멈춘 곳이 없는지<br>바로 확인하세요</h1>
+        <span class="font-label text-label-sm text-toss-blue tabular-nums shrink-0 meta">방금 확인</span>
+      </div>
+    </header>
+    <main class="px-page-px flex flex-col gap-gutter-card">
+      <section aria-label="마지막 처리 시각">
+        <article class="bg-toss-card rounded-xl p-card-pad flex items-center justify-between gap-gutter-card">
+          <div class="flex items-center gap-gutter-card">
+            <div class="w-12 h-12 rounded-lg bg-toss-blue-soft text-on-toss-blue-soft flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[24px]" aria-hidden="true"><svg width="100%" height="100%" fill="currentColor"><use href="#i-schedule" /></svg></span>
+            </div>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-title text-title-md text-toss-ink">마지막 처리 시각</h2>
+              <p id="last-run-time" class="font-label text-label-md text-toss-body tabular-nums"></p>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-toss-blue text-[22px]" style="font-variation-settings: 'FILL' 1;" aria-label="정상"><svg width="100%" height="100%" fill="currentColor"><use href="#i-check_circle-fill" /></svg></span>
+        </article>
+      </section>
+      <section aria-label="연결 상태" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">API · 키 연결 상태</h2>
+          <span class="font-label text-label-sm text-on-error-soft tabular-nums"></span>
+        </div>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-sm">
+          <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+            <span class="font-body text-body-md text-toss-ink"></span>
+            <span class="font-label text-label-sm text-toss-blue">연결됨</span>
+          </div>
+          <div class="p-gutter-card rounded-lg bg-toss-bg flex items-center justify-between">
+            <span class="font-body text-body-md text-toss-ink"></span>
+            <span class="font-label text-label-sm text-toss-blue">연결됨</span>
+          </div>
+          <div class="p-gutter-card rounded-lg bg-error-soft flex items-center justify-between">
+            <span class="font-body text-body-md text-toss-ink"></span>
+            <span class="font-label text-label-sm text-on-error-soft"></span>
+          </div>
+        </article>
+      </section>
+      <section aria-label="실패한 요청" class="flex flex-col gap-gutter-card">
+        <div class="flex items-center justify-between px-gutter-xs">
+          <h2 class="font-label text-label-md text-toss-muted">실패한 요청</h2>
+          <span class="font-label text-label-sm text-toss-muted tabular-nums"></span>
+        </div>
+        <article class="bg-toss-card rounded-xl p-card-pad flex flex-col gap-gutter-inner">
+          <div class="flex items-start justify-between gap-gutter-card">
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-toss-ink">""</h3>
+              <p class="font-label text-label-md text-on-error-soft tabular-nums"></p>
+            </div>
+            <span class="material-symbols-outlined text-error text-[22px]" aria-label="실패"><svg width="100%" height="100%" fill="currentColor"><use href="#i-error" /></svg></span>
+          </div>
+          <button type="button" id="retry-failed-btn" class="w-full min-h-12 rounded-lg bg-toss-blue text-on-toss-blue font-label text-label-lg transition-transform duration-state-change ease-state-change active:scale-[0.97]">
+            <span>다시 보내기</span>
+          </button>
+        </article>
+      </section>
+    </main>
+  </div></template>
+</body></html>
