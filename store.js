@@ -21,7 +21,7 @@ function run(name,method,...args){
 }
 export const get=k=>run('settings','get',k)
 export const set=(k,v)=>v==null?run('settings','delete',k):run('settings','put',v,k)
-export function queue(mode,api,changed){
+export function queue(mode,api,changed,auth){
  const list=async()=>(await run('queue','getAll')).filter(x=>x.mode===mode)
  const add=async text=>{
   const item={mode,text,rid:crypto.randomUUID(),at:stamp(),state:'new'}
@@ -30,18 +30,30 @@ export function queue(mode,api,changed){
  }
  let running
  async function drain(){
+  let checked=false
   while(navigator.onLine){
    const [row]=await list()
    if(!row)return
    const {rid,at,text}=row
-   if(mode==='live'&&!(await get('auth')))return
+   if(mode==='live'){
+    const active=await get('auth')
+    if(!active||active.key!==auth?.key||active.api!==auth?.api)return
+    // Recheck the deployment even for requests accepted before a restart.
+    if(!checked){await api.inbox();checked=true}
+   }
    if(row.state==='new'||mode==='demo'){
     await api.enqueue({rid,at,text})
     row.state='accepted'
     await run('queue','put',row)
    }
    let result
-   if(row.state==='checking')result=await api.result({rid})
+   if(row.state==='checking'){
+    result=await api.result({rid})
+    if(!result.done){
+     const entry=(await api.inbox()).items.find(x=>x.rid===rid)
+     if(entry&&entry.status!=='대기')throw Error('처리 결과 확인 중')
+    }
+   }
    if(!result?.done){
     row.state='checking'
     await run('queue','put',row)
@@ -49,7 +61,7 @@ export function queue(mode,api,changed){
    }
    if(!result.done)throw Error('처리 결과 확인 중')
    await run('queue','delete',row.seq)
-   await changed(result)
+   await changed(result,row)
   }
  }
  function flush(){
