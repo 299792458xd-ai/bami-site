@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>바미 · 음성 입력 시험</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="icon" href="../icon.svg">
+</head>
+<body class="bg-toss-bg font-body p-card-pad">
+<main class="box">
+<h1 class="text-headline-lg">음성 입력 시험</h1>
+<p id="network"></p>
+<p id="support"></p>
+<ol class="py-gutter-card">
+<li>1. Safari에서 시작을 누르고 마이크를 허용하세요.</li>
+<li>2. “오늘 날씨”라고 말하고 결과를 확인하세요.</li>
+<li>3. 페이지를 연 채 비행기 모드에서 다시 시험하세요.</li>
+</ol>
+<p class="text-label-sm">브라우저 음성 인식은 기기 설정에 따라 외부에서 처리될 수 있어요. 개인 정보는 말하지 마세요. 이 페이지는 음성이나 결과를 저장하지 않아요.</p>
+<button id="start" disabled>시작</button>
+<button id="stop" disabled>중지</button>
+<p role="status"></p>
+<output aria-live="polite"></output>
+</main>
+<script type="module">
+const $=s=>document.querySelector(s)
+const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+const start=$('#start'),stop=$('#stop'),status=$('[role=status]')
+const update=()=>$('#network').textContent='한국어 · '+(navigator.onLine?'온라인':'오프라인')
+update()
+addEventListener('online',update)
+addEventListener('offline',update)
+$('#support').textContent=Recognition?'음성 인식 API 있음':'이 환경에서 음성 인식 API를 사용할 수 없어요'
+if(Recognition){
+ start.disabled=false
+ start.onclick=()=>{
+  const reset=()=>{start.disabled=false;stop.disabled=true}
+  try{
+   const r=new Recognition()
+   r.lang='ko-KR'
+   r.interimResults=true
+   $('output').textContent=''
+   status.textContent='듣는 중…'
+   r.onresult=e=>{$('output').textContent=Array.from(e.results,x=>x[0].transcript).join(' ')}
+   r.onerror=e=>{status.textContent='오류 · '+e.error;reset()}
+   r.onend=()=>{if(status.textContent==='듣는 중…')status.textContent='종료';reset()}
+   stop.onclick=()=>r.stop()
+   r.start()
+   start.disabled=true;stop.disabled=false
+  }catch{status.textContent='음성 인식을 시작할 수 없어요';reset()}
+ }
+}
+</script>
+</body></html>
