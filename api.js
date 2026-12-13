@@ -20,6 +20,7 @@ export function client(auth,options={},transport=fetch,timeout=40000){
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout)
   try{
    const res=await transport(auth.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,body:JSON.stringify({...p,action,key:auth.key})})
+   if(res.status===401)return {ok:false,error:'unauthorized'}
    if(!res.ok)throw Error()
    return await res.json()
   }finally{clearTimeout(timer)}
