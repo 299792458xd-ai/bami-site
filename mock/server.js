@@ -124,7 +124,7 @@ export function mockServer(options={}){
    default:return fail('아직 준비 중')
   }
  }
- return {history,async request(action,p={}){
+ return {history,has:rid=>items.some(x=>x.rid===rid),async request(action,p={}){
   await new Promise(resolve=>setTimeout(resolve,options.delay??1000+Math.random()*2000))
   if(options.offline||Math.random()<Number(options.fail||0))throw new TypeError('offline')
   if(options.unauthorized)return {ok:false,error:'unauthorized',message:'다시 등록 필요',ver:'demo'}

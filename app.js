@@ -56,12 +56,19 @@ function settings(){
   for(const [key,text] of [['offline','오프라인'],['unauthorized','인증 실패']]){
    add((config[key]?'✓ ':'')+text,()=>{config[key]=!config[key];save()})
   }
+  const delays=[undefined,1000,2000,3000]
+  const delay=delays.includes(config.delay)?config.delay:undefined
+  add('응답 지연 '+(delay?delay/1000:'1~3')+'초',()=>{
+   config.delay=delays[(delays.indexOf(delay)+1)%delays.length];save()
+  })
   add('실패율 '+(config.fail||0)*100+'%',()=>{config.fail=({0:0.5,0.5:1,1:0})[config.fail||0];save()})
  }
- function save(){localStorage.setItem('demo-settings',JSON.stringify(config));authError=false;close();render();flush()}
+ function save(){try{localStorage.setItem('demo-settings',JSON.stringify(config))}catch{}authError=false;close();render();flush()}
  if(!api.mock)add('등록 해제',async()=>{
   if(!confirm('기기 등록 정보와 오늘 캐시를 지울까요? 전송 대기 중인 입력은 남아요.'))return
-  await set('auth',null);await set('live-today',null);location.replace(location.pathname+'#input');location.reload()
+  clearTimeout(retryTimer)
+  await set('auth',null);await set('live-today',null)
+  history.replaceState(null,'',location.pathname+'#input');location.reload()
  })
  add('닫기',close)
 }
@@ -102,7 +109,15 @@ async function inputCount(root){
  }
 }
 async function updateInbox(){
- const id=generation,seq=++inboxRead,res=await api.inbox()
+ const id=generation,seq=++inboxRead
+ const hint=route==='input'&&$('.empty',app)
+ if(hint&&!rows.length)put(hint,'불러오는 중…')
+ let res
+ try{res=await api.inbox()}catch(e){
+  if(id!==generation||seq!==inboxRead)return
+  if(hint&&!rows.length)put(hint,'최근 보낸 문장을 불러오지 못했어요')
+  throw e
+ }
  if(id!==generation||seq!==inboxRead)return
  rows=res.items
  badge(app)
@@ -130,7 +145,7 @@ function sent(root){
   }
 
  }
- if(!section.querySelector('article')){const p=make('p','보낸 문장이 없어요');p.className='empty';section.append(p)}
+ if(!section.querySelector('article')){const p=make('p',filtered?'확인할 문장이 없어요':online()?'보낸 문장이 없어요':'오프라인 · 연결 후 확인할 수 있어요');p.className='empty';p.setAttribute('role','status');section.append(p)}
 }
 async function input(root){
  const field=$('#bami-input',root)
@@ -690,6 +705,23 @@ function fallback(title,message){
  action(box,'설정',settings);action(box,'바미에게 말하러 가기',()=>{location.hash='input'})
  app.replaceChildren(box)
 }
+function mountHeader(header,name){
+ const brand=tpl('brand')
+ if(name==='status'){
+  // Keep the original back / title / refresh arrangement on the status page.
+  const controls=first(header)
+  $('a',controls).href='#'+prior
+  brand.replaceChildren(...children(controls))
+  brand.className=controls.className
+  controls.replaceWith(brand)
+  if(api.mock)put($('.meta',header),'방금 확인 · 예시')
+  return
+ }
+ header.prepend(brand)
+ bind($('#network-toggle-btn',header),()=>location.hash='status')
+ bind($('a[href="#settings"]',header),settings)
+ put($('#network-label',header),(online()?'연결됨':'오프라인')+(api.mock?' · 예시':''))
+}
 async function render(){
  const id=++generation
  const pages={input,inbox,today,record,find,places,status}
@@ -706,16 +738,12 @@ async function render(){
   if(name==='inbox')bind($('a[href="#inbox"]',nav),render)
   const link=$('a[href="#'+(name==='places'?'find':name)+'"]',nav)
   if(link)link.setAttribute('aria-current','page')
-  if(name!=='status'){
-   header.prepend(tpl('brand'))
-   bind($('#network-toggle-btn',root),()=>location.hash='status')
-   bind($('a[href="#settings"]',root),settings)
-   put($('#network-label',root),online()?api.mock?'연결됨 · 예시':'연결됨':'오프라인')
-  }else $('a',header).href='#'+prior
+  mountHeader(header,name)
   const main=$('main',root)
   if(name!=='input'){
    const shell=clone(root);put($('main',shell),'불러오는 중…')
    all('button,input',shell).forEach(b=>b.disabled=true)
+   if(name!=='status')bind($('a[href="#settings"]',shell),settings)
    app.replaceChildren(shell)
   }
   if(name==='inbox'){
@@ -732,7 +760,7 @@ async function render(){
   await pages[name](root,model)
   if(id!==generation)return
   if(cached){
-   put($('#network-label',root),'저장본')
+   put($('#network-label',root),api.mock?'저장본 · 예시':'저장본')
    main.prepend(make('p',cached.slice(0,16)+' 기준 · 읽기 전용'))
    for(const b of all('button,input,[role=button]',main)){
     if(b.id==='confirm-tomorrow-btn')continue
@@ -759,7 +787,9 @@ async function start(){
  }
  const stored=await get('auth')
  mode=stored&&!preview?'live':'demo'
- config=JSON.parse(localStorage.getItem('demo-settings')||'{}')
+ if(mode==='demo'){
+  try{config=JSON.parse(localStorage.getItem('demo-settings')||'{}')||{}}catch{config={}}
+ }
  api=client(mode==='live'?stored:null,config)
  q=queue(mode,api,async (r,row)=>{
   if(receipt?.rid===row.rid){
@@ -769,7 +799,18 @@ async function start(){
   if(route==='inbox')toast('새 결과가 있어요. 대기 탭을 다시 열어 주세요.')
   await updateInbox()
  },stored)
- window.addEventListener('hashchange',render)
+ window.addEventListener('hashchange',async()=>{
+  // An already open tab can receive a registration fragment without a new page load.
+  let next
+  try{next=registration(location.href,path=>history.replaceState(null,'',path))}
+  catch{return error({code:'unauthorized'})}
+  if(!next||preview)return render()
+  clearTimeout(retryTimer);authError=true
+  try{
+   await set('live-today',null);await set('auth',next)
+   location.reload()
+  }catch{render()}
+ })
  for(const evt of ['online','offline'])window.addEventListener(evt,()=>{render();flush()})
  window.addEventListener('pageshow',flush)
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()})

@@ -152,3 +152,43 @@ test('주차 불가와 주차 미확인 구분',()=>{
  assert.equal(parkingState('만차 시 문의'),'unknown')
  assert.equal(parkingState(''),'unknown')
 })
+
+test('HTTP 401은 자동으로 다시 보내지 않고 재등록 안내',async()=>{
+ let calls=0
+ const api=client({},{},async()=>{calls++;return {status:401,ok:false}})
+ await assert.rejects(api.inbox(),{code:'unauthorized'})
+ assert.equal(calls,1)
+})
+test('등록 조각을 지우고 예시 모드와 경로를 보존',()=>{
+ const url=new URL('https://example.org/bami-site/?mock=1')
+ const key=crypto.randomUUID()
+ const endpoint=new URL('/macros/s/'+crypto.randomUUID()+'/exec','https://script.google.com')
+ url.hash=new URLSearchParams({k:key,api:endpoint.href})
+ let clean
+ const auth=registration(url.href,path=>clean=path)
+ assert.equal(clean,'/bami-site/?mock=1')
+ assert.ok(auth.key===key&&auth.api===endpoint.href)
+ assert.equal(registration('https://example.org/#today',()=>assert.fail()),undefined)
+})
+test('식사 초안 재시도에 처음과 같은 요청 번호 사용',async()=>{
+ const ids=[]
+ const {api}=fake(p=>{
+  ids.push(p.rid)
+  if(ids.length===1)throw Error()
+  return {draft:true}
+ })
+ await api.eatFinal({rid:'meal_0001',id:'m:88'})
+ assert.deepEqual(ids,['meal_0001','meal_0001'])
+})
+test('실패율과 인증 실패를 해제하면 같은 모의 입력으로 재개',async()=>{
+ const config={delay:0},api=client(null,config),p={rid:'retry_0001',at:stamp(),text:'시험'}
+ await api.enqueue(p)
+ config.fail=1
+ await assert.rejects(api.process(p))
+ config.fail=0;config.unauthorized=true
+ await assert.rejects(api.process(p),{code:'unauthorized'})
+ config.unauthorized=false
+ assert.equal((await api.process(p)).draft,true)
+ assert.equal(api.mock.history.filter(x=>x.action==='enqueue').length,1)
+ assert.equal(api.mock.history.filter(x=>x.action==='process').length,1)
+})

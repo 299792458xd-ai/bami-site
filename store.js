@@ -41,7 +41,8 @@ export function queue(mode,api,changed,auth){
     // Recheck the deployment even for requests accepted before a restart.
     if(!checked){await api.inbox();checked=true}
    }
-   if(row.state==='new'||mode==='demo'){
+   // A demo reload clears the in-memory server. Preserve accepted rows during retries.
+   if(row.state==='new'||(mode==='demo'&&api.mock&&!api.mock.has(rid))){
     await api.enqueue({rid,at,text})
     row.state='accepted'
     await run('queue','put',row)
