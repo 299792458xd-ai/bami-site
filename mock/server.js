@@ -8,7 +8,10 @@ const meals=[
  {id:'m:213',type:'eat',name:'양평 옥천고읍 순대국',area:'양평군 옥천면',tag:'한식',links:[{t:'카카오맵',u:'https://map.kakao.com/link/search/'+encodeURIComponent('양평 국밥')},{t:'네이버 지도',u:'https://map.naver.com/p/search/'+encodeURIComponent('양평 국밥')}],rating:{main:4.4,google:4.5},mine:4.5,visits:2,saved:false,parking:'주차 가능',carMin:14,menu:'순대국밥',kcal:640,protein:32},
  {id:'m:88',type:'eat',name:'개군 할머니 토종순대국',area:'양평군 개군면',tag:'한식',rating:{main:4.2,google:4.3},parking:'주차장 넓음',carMin:19,menu:'토종순대국',kcal:680,protein:30},
  {id:'ph:12',type:'pharmacy',name:'동탄 온누리약국',openNow:true,until:'23:00',walkMin:7,km:0.4,links:[]}]
-const model={day:{ymd:'2026-12-10'},weather:{ok:true,summary:'맑음 4° / 12°'},morning:['미세먼지 좋음 · 특보·공휴일 없음'],
+const model={
+ buys:[{row:2,label:'연필'}],books:[{row:2,label:'예시 교재',status:'필요'}],
+ plan:[{key:'sample',label:'예시 계획'}],recent:[{row:2,kind:'기록',text:'예시 메모'}],
+ day:{ymd:'2026-12-10'},weather:{ok:true,summary:'맑음 4° / 12°'},morning:['미세먼지 좋음 · 특보·공휴일 없음'],
  events:{today:[{title:'대치동 학원',time:'18:00',end:'20:00',place:'학원'},{title:'수면 계획 (기상까지 포함)',time:'01:00',end:'07:00'}],tomorrow:[]},
  todos:[{row:1,label:'아침 물 500ml & 비타민',done:true,sub:'08:10'},{row:2,label:'영어 단어 40개 복습',sub:'공부'},{row:3,label:'체중 재고 기록하기',sub:'몸'}],
  study:{dday:340,lag:[{subject:'수학',course:'미적분',lag:3},{subject:'영어',course:'수능특강',lag:1}],progress:[{row:2,label:'뉴런 미적분',current:13,total:24},{row:3,label:'2027 수능특강 영어',current:3,total:20}],todayDone:['국어 독서 1강']},
@@ -81,11 +84,28 @@ export function mockServer(options={}){
    }
    case 'today':return {model:data}
    case 'act':{
-    const list={todo:data.todos,review:data.reviewItems,lecture:data.study.progress}[p.type]
-    const target=list?.find(x=>x.row===p.row)
-    if(!target)return invalid
+    if(p.type==='plan'){
+     const item=data.plan.find(x=>x.key===p.key2)
+     if(!item||item.done)return invalid
+     item.done=true
+     return done
+    }
+    const list={todo:data.todos,review:data.reviewItems,lecture:data.study.progress,
+     buy:data.buys,fix:data.recent,book:data.books}[p.type]
+    const target=Array.isArray(list)&&list.find(x=>x.row===p.row)
+    if(!target||target.done)return invalid
+    if(p.type==='book'){
+     if(!['주문','있음'].includes(p.value))return invalid
+     target.status=p.value
+     return done
+    }
+    if(p.type==='fix'){
+     if(typeof p.kind!=='string'||!p.kind.trim())return invalid
+     target.kind=p.kind.trim()
+     return done
+    }
     if(p.type==='lecture'){target.current++;target.done=target.current>=target.total}
-    else {target.done=true;if(p.grade)target.grade=p.grade}
+    else {target.done=true;if(p.type==='review'&&['O','T','X'].includes(p.grade))target.grade=p.grade}
     return done
    }
    case 'night':{

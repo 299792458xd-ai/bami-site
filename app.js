@@ -158,7 +158,13 @@ async function input(root){
   const text=field.value.trim()
   if(!text)return field.focus()
   if(text.length>500)return toast('500자까지 보낼 수 있어요')
-  const item=await q.add(text)
+  let item
+  try{item=await q.add(text)}
+  catch(e){
+   // Keep the unsent field available for copying if another tab changed registration.
+   if(e.code==='unauthorized')return toast('등록이 바뀌었어요. 입력을 복사한 뒤 다시 열어 주세요.')
+   throw e
+  }
   if(field.value.trim()===text)field.value=draftText=''
   receipt={...item,label:online()?'기기에 저장됨 · 전송 중':'오프라인 대기함'}
   await inputCount(root);flush()
@@ -778,12 +784,15 @@ async function render(){
   fallback('불러오지 못했어요',e instanceof TypeError?'연결을 확인해 주세요':e.message)
  }
 }
+function approveTransfer(count){
+ return confirm('이전 등록의 대기 입력 '+count+'건이 있어요. 같은 바미 계정이 맞으면 새 등록으로 전송할까요? 취소하면 등록을 바꾸지 않고 입력을 보관해요.')
+}
 async function start(){
  const preview=new URLSearchParams(location.search).get('mock')==='1'
  const auth=registration(location.href,path=>history.replaceState(null,'',path))
  await open()
  if(auth&&!preview){
-  await register(auth)
+  await register(auth,approveTransfer)
  }
  const stored=await get('auth')
  mode=stored&&!preview?'live':'demo'
@@ -808,7 +817,7 @@ async function start(){
   if(!next||preview)return render()
   clearTimeout(retryTimer);authError=true
   try{
-   await register(next)
+   await register(next,approveTransfer)
    location.reload()
   }catch{render()}
  })
