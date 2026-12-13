@@ -158,7 +158,13 @@ async function input(root){
   const text=field.value.trim()
   if(!text)return field.focus()
   if(text.length>500)return toast('500자까지 보낼 수 있어요')
-  const item=await q.add(text)
+  let item
+  try{item=await q.add(text)}
+  catch(e){
+   // Keep the unsent field available for copying if another tab changed registration.
+   if(e.code==='unauthorized')return toast('등록이 바뀌었어요. 입력을 복사한 뒤 다시 열어 주세요.')
+   throw e
+  }
   if(field.value.trim()===text)field.value=draftText=''
   receipt={...item,label:online()?'기기에 저장됨 · 전송 중':'오프라인 대기함'}
   await inputCount(root);flush()

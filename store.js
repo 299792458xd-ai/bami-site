@@ -31,9 +31,9 @@ export async function checkRegistration(expected){
  if(!sameRegistration(await get('auth'),expected))throw unauthorized()
 }
 // Keep the registration check and its cache operation in one IndexedDB transaction.
-function settings(expected,write,apply){
+function settings(expected,write,apply,stores='settings'){
  return new Promise((resolve,reject)=>{
-  const tx=db.transaction('settings',write?'readwrite':'readonly')
+  const tx=db.transaction(stores,write?'readwrite':'readonly')
   const store=tx.objectStore('settings'),auth=store.get('auth')
   let result,stale=false
   auth.onsuccess=()=>{
@@ -42,7 +42,7 @@ function settings(expected,write,apply){
     tx.abort()
     return
    }
-   result=apply(store)
+   result=apply(store,tx)
   }
   tx.oncomplete=()=>resolve(result?.result)
   tx.onabort=()=>reject(stale?unauthorized():tx.error)
@@ -69,7 +69,10 @@ export function queue(mode,api,changed,auth){
  const list=async()=>(await run('queue','getAll')).filter(x=>x.mode===mode)
  const add=async text=>{
   const item={mode,text,rid:crypto.randomUUID(),at:stamp(),state:'new'}
-  await run('queue','add',item)
+  // A stale tab must not add text that a newly registered tab could send.
+  if(mode==='live'){
+   await settings(auth??null,true,(_,tx)=>tx.objectStore('queue').add(item),['settings','queue'])
+  }else await run('queue','add',item)
   return item
  }
  let running

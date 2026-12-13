@@ -106,8 +106,10 @@ test('이월 대상만 변경하고 복습 채점 전달',async()=>{
  const api=client(null,{delay:0})
  assert.equal((await api.night({carry:[3]})).moved,1)
  for(const grade of ['O','T','X']){
-  await api.act({row:3,type:'review',grade})
-  assert.equal((await api.today()).model.reviewItems[0].grade,grade)
+  const review=client(null,{delay:0})
+  await review.act({row:3,type:'review',grade})
+  assert.equal((await review.today()).model.reviewItems[0].grade,grade)
+  await assert.rejects(review.act({row:3,type:'review',grade}))
  }
  const s=summary((await api.today()).model)
  assert.deepEqual(s.open.map(x=>x.row),[2])
@@ -233,4 +235,20 @@ test('등록 해제 뒤 도착한 오늘 응답은 사용하지 않음',async()=
  const {api,calls}=sessionClient(revoke=>revoke())
  await assert.rejects(api.today(),{code:'unauthorized'})
  assert.deepEqual(calls,['today'])
+})
+
+test('추가 act 네 종류를 모의 데이터에서만 검증',async()=>{
+ const api=client(null,{delay:0})
+ const {model}=await api.today()
+ const buy={type:'buy',row:model.buys[0].row}
+ await api.act(buy)
+ await assert.rejects(api.act(buy))
+ await api.act({type:'plan',key2:model.plan[0].key})
+ await api.act({type:'fix',row:model.recent[0].row,kind:'아이디어'})
+ await assert.rejects(api.act({type:'book',row:2,value:'잘못된 값'}))
+ await api.act({type:'book',row:model.books[0].row,value:'주문'})
+ const after=(await api.today()).model
+ assert.ok(after.buys[0].done&&after.plan[0].done)
+ assert.equal(after.recent[0].kind,'아이디어')
+ assert.equal(after.books[0].status,'주문')
 })
