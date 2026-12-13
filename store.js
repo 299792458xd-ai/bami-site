@@ -31,9 +31,10 @@ export async function checkRegistration(expected){
  if(!sameRegistration(await get('auth'),expected))throw unauthorized()
 }
 // Keep the registration check and its cache operation in one IndexedDB transaction.
-function settings(expected,write,apply,stores='settings'){
+function settings(expected,write,apply,stores='settings',readPending=false){
  return new Promise((resolve,reject)=>{
   const tx=db.transaction(stores,write?'readwrite':'readonly')
+  const pending=readPending?tx.objectStore('queue').getAll():null
   const store=tx.objectStore('settings'),auth=store.get('auth')
   let result,stale=false
   auth.onsuccess=()=>{
@@ -42,18 +43,35 @@ function settings(expected,write,apply,stores='settings'){
     tx.abort()
     return
    }
-   result=apply(store,tx)
+   result=apply(store,tx,auth.result,pending?.result)
   }
   tx.oncomplete=()=>resolve(result?.result)
   tx.onabort=()=>reject(stale?unauthorized():tx.error)
  })
 }
-export function register(next){
+export async function register(next,approveTransfer=()=>false){
  const active={...next,session:crypto.randomUUID()}
- return settings(undefined,true,store=>{
-  store.delete('live-today')
-  store.put(active,'auth')
- })
+ let approved
+ // Ask outside IndexedDB, then recheck the exact pending rows before committing.
+ async function attempt(){
+  let review
+  await settings(undefined,true,(store,tx,current,rows)=>{
+   const pending=rows.filter(row=>row.mode==='live').map(row=>row.seq)
+   if(pending.length&&(current?.api!==next.api||current?.key!==next.key)){
+    if(!approved||approved.session!==current?.session||
+     pending.length!==approved.ids.length||pending.some((id,i)=>id!==approved.ids[i])){
+     review={session:current?.session,ids:pending}
+     return
+    }
+   }
+   store.delete('live-today')
+   store.put(active,'auth')
+  },['settings','queue'],true)
+  return review
+ }
+ approved=await attempt()
+ if(!approved)return
+ if(!approveTransfer(approved.ids.length)||await attempt())throw unauthorized()
 }
 export function unregister(expected){
  return settings(expected??null,true,store=>{
