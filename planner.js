@@ -65,7 +65,9 @@ export function briefing(model,records=[]){
  const departures=events.flatMap(x=>{
   const depart=x.trip?.depart||x.depart
   if(!timing.test(depart)||!timing.test(x.time))return []
-  return [{title:x.title,date:day(dayNumber(date)-(depart>x.time?1:0)),time:depart}]
+  const eventDate=x.date||date
+  if(eventDate!==date)return []
+  return [{title:x.title,date:day(dayNumber(eventDate)-(depart>x.time?1:0)),time:depart}]
  }).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time))
  return structuredClone({date,events,departures,carry,
   tasks:(model.todos??today.filter(x=>x.kind==='todo')).filter(open),

@@ -132,3 +132,10 @@ test('제안된 기억과 브리핑은 입력 원본을 수정하지 않음',()=
  assert.ok(!n.suggest().some(x=>x.kind==='place'&&x.value==='공원'))
 })
 
+
+test('전날 출발해 자정을 넘긴 일정은 오늘 출발로 다시 안내하지 않음',()=>{
+ const event=row('야간 일정','event',{date:prev,time:'23:30',end:'01:00',depart:'22:00'})
+ const b=briefing({day:{ymd:date}},[event])
+ assert.equal(b.events.length,1)
+ assert.deepEqual(b.departures,[])
+})
