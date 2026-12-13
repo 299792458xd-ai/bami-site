@@ -106,8 +106,10 @@ test('이월 대상만 변경하고 복습 채점 전달',async()=>{
  const api=client(null,{delay:0})
  assert.equal((await api.night({carry:[3]})).moved,1)
  for(const grade of ['O','T','X']){
-  await api.act({row:3,type:'review',grade})
-  assert.equal((await api.today()).model.reviewItems[0].grade,grade)
+  const review=client(null,{delay:0})
+  await review.act({row:3,type:'review',grade})
+  assert.equal((await review.today()).model.reviewItems[0].grade,grade)
+  await assert.rejects(review.act({row:3,type:'review',grade}))
  }
  const s=summary((await api.today()).model)
  assert.deepEqual(s.open.map(x=>x.row),[2])
@@ -191,4 +193,62 @@ test('실패율과 인증 실패를 해제하면 같은 모의 입력으로 재�
  assert.equal((await api.process(p)).draft,true)
  assert.equal(api.mock.history.filter(x=>x.action==='enqueue').length,1)
  assert.equal(api.mock.history.filter(x=>x.action==='process').length,1)
+})
+
+import {sameRegistration} from './store.js'
+test('같은 기기를 다시 등록해도 이전 탭의 등록은 만료',()=>{
+ const old={key:crypto.randomUUID(),api:'test'}
+ assert.ok(sameRegistration({...old},old))
+ assert.ok(!sameRegistration(null,old))
+ assert.ok(!sameRegistration({...old,session:crypto.randomUUID()},old))
+ assert.ok(!sameRegistration({...old,api:'changed'},old))
+ assert.ok(!sameRegistration({...old,key:'changed'},old))
+})
+function sessionClient(handle){
+ let active=true
+ const calls=[]
+ const checkRegistration=async()=>{
+  if(!active)throw Object.assign(Error(),{code:'unauthorized'})
+ }
+ const revoke=()=>{active=false}
+ const api=client({},{checkRegistration},async(_,opts)=>{
+  calls.push(JSON.parse(opts.body).action)
+  await handle(revoke)
+  return {ok:true,json:async()=>({ok:true,ver:'v0.25.1'})}
+ })
+ return {api,calls,revoke}
+}
+test('등록 해제된 탭은 처리와 결과 조회 모두 중단',async()=>{
+ const {api,calls,revoke}=sessionClient(()=>{})
+ revoke()
+ await assert.rejects(api.process({rid:'old'}),{code:'unauthorized'})
+ assert.deepEqual(calls,[])
+})
+test('전송 중 등록이 바뀌면 접수 재시도와 결과 재조회 중단',async()=>{
+ for(const action of ['enqueue','process','confirm']){
+  const {api,calls}=sessionClient(revoke=>{revoke();throw Error()})
+  await assert.rejects(api[action]({rid:'old'}),{code:'unauthorized'})
+  assert.deepEqual(calls,[action])
+ }
+})
+test('등록 해제 뒤 도착한 오늘 응답은 사용하지 않음',async()=>{
+ const {api,calls}=sessionClient(revoke=>revoke())
+ await assert.rejects(api.today(),{code:'unauthorized'})
+ assert.deepEqual(calls,['today'])
+})
+
+test('추가 act 네 종류를 모의 데이터에서만 검증',async()=>{
+ const api=client(null,{delay:0})
+ const {model}=await api.today()
+ const buy={type:'buy',row:model.buys[0].row}
+ await api.act(buy)
+ await assert.rejects(api.act(buy))
+ await api.act({type:'plan',key2:model.plan[0].key})
+ await api.act({type:'fix',row:model.recent[0].row,kind:'아이디어'})
+ await assert.rejects(api.act({type:'book',row:2,value:'잘못된 값'}))
+ await api.act({type:'book',row:model.books[0].row,value:'주문'})
+ const after=(await api.today()).model
+ assert.ok(after.buys[0].done&&after.plan[0].done)
+ assert.equal(after.recent[0].kind,'아이디어')
+ assert.equal(after.books[0].status,'주문')
 })

@@ -17,6 +17,7 @@ export function client(auth,options={},transport=fetch,timeout=40000){
  const mock=auth?null:mockServer(options)
  async function post(action,p){
   if(mock)return mock.request(action,p)
+  if(options.checkRegistration)await options.checkRegistration(auth)
   const ac=new AbortController(),timer=setTimeout(()=>ac.abort(),timeout)
   try{
    const res=await transport(auth.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow',credentials:'omit',referrerPolicy:'no-referrer',signal:ac.signal,body:JSON.stringify({...p,action,key:auth.key})})
@@ -29,7 +30,8 @@ export function client(auth,options={},transport=fetch,timeout=40000){
   if(['process','confirm'].includes(action)&&!p.rid)throw Error('요청 번호가 없어요')
   let answer
   try{answer=await post(action,p)}
-  catch{
+  catch(e){
+   if(e?.code==='unauthorized')throw e
    if(action==='process'||action==='confirm'){
     const recovered=await send('result',{rid:p.rid})
     if(action==='confirm'&&(!recovered.done||recovered.draft))
@@ -40,6 +42,7 @@ export function client(auth,options={},transport=fetch,timeout=40000){
    if(!(action==='eatFinal'&&p.rid)&&!['enqueue','inbox','today','places','status','find','placeSearch','placeHere','result'].includes(action))throw Error('응답을 받지 못했어요. 처리 상태를 확인해 주세요.')
    answer=await post(action,p)
   }
+  if(auth&&options.checkRegistration)await options.checkRegistration(auth)
   if(!answer?.ok)throw Object.assign(Error(answer?.error==='unauthorized'?'다시 등록 필요':answer?.message||'요청 실패'),{code:answer?.error})
   if(auth&&!supportsDraft(answer.ver)&&['inbox','enqueue','status','today'].includes(action))
    throw Object.assign(Error('서버 v0.25 이상이 필요해요. 대기함에 입력을 보관했어요.'),{code:'version'})
