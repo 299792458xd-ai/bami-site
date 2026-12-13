@@ -192,3 +192,45 @@ test('실패율과 인증 실패를 해제하면 같은 모의 입력으로 재�
  assert.equal(api.mock.history.filter(x=>x.action==='enqueue').length,1)
  assert.equal(api.mock.history.filter(x=>x.action==='process').length,1)
 })
+
+import {sameRegistration} from './store.js'
+test('같은 기기를 다시 등록해도 이전 탭의 등록은 만료',()=>{
+ const old={key:crypto.randomUUID(),api:'test'}
+ assert.ok(sameRegistration({...old},old))
+ assert.ok(!sameRegistration(null,old))
+ assert.ok(!sameRegistration({...old,session:crypto.randomUUID()},old))
+ assert.ok(!sameRegistration({...old,api:'changed'},old))
+ assert.ok(!sameRegistration({...old,key:'changed'},old))
+})
+function sessionClient(handle){
+ let active=true
+ const calls=[]
+ const checkRegistration=async()=>{
+  if(!active)throw Object.assign(Error(),{code:'unauthorized'})
+ }
+ const revoke=()=>{active=false}
+ const api=client({},{checkRegistration},async(_,opts)=>{
+  calls.push(JSON.parse(opts.body).action)
+  await handle(revoke)
+  return {ok:true,json:async()=>({ok:true,ver:'v0.25.1'})}
+ })
+ return {api,calls,revoke}
+}
+test('등록 해제된 탭은 처리와 결과 조회 모두 중단',async()=>{
+ const {api,calls,revoke}=sessionClient(()=>{})
+ revoke()
+ await assert.rejects(api.process({rid:'old'}),{code:'unauthorized'})
+ assert.deepEqual(calls,[])
+})
+test('전송 중 등록이 바뀌면 접수 재시도와 결과 재조회 중단',async()=>{
+ for(const action of ['enqueue','process','confirm']){
+  const {api,calls}=sessionClient(revoke=>{revoke();throw Error()})
+  await assert.rejects(api[action]({rid:'old'}),{code:'unauthorized'})
+  assert.deepEqual(calls,[action])
+ }
+})
+test('등록 해제 뒤 도착한 오늘 응답은 사용하지 않음',async()=>{
+ const {api,calls}=sessionClient(revoke=>revoke())
+ await assert.rejects(api.today(),{code:'unauthorized'})
+ assert.deepEqual(calls,['today'])
+})

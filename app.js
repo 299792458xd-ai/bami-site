@@ -1,5 +1,5 @@
 import {client,registration,stamp} from './api.js'
-import {get,set,open,queue} from './store.js'
+import {get,set,open,queue,register,unregister,liveToday,checkRegistration} from './store.js'
 import {icon} from './icons.js'
 import {restaurantCard} from './restaurant.js'
 import {cuisines,filtered,searchTerms} from './dining.js'
@@ -14,7 +14,7 @@ const clone=e=>e.cloneNode(true),tpl=id=>clone($('#'+id).content.firstElementChi
 const children=e=>[...e.children], first=e=>e.firstElementChild,last=e=>e.lastElementChild
 const hm=at=>{const [h,m]=String(at).slice(11,16).split(':');return m?(+h>=12?'오후 ':'오전 ')+(+h%12||12)+':'+m:''}
 const pending=r=>['확인필요','초안','보류','실패','대기','처리중'].includes(r.status)
-let api,q,mode,config={},generation=0,inboxRead=0,rows=[],model,authError=false,receipt,toastTimer,retryTimer,prior='input',route,draftText=''
+let session,api,q,mode,config={},generation=0,inboxRead=0,rows=[],model,authError=false,receipt,toastTimer,retryTimer,prior='input',route,draftText=''
 const online=()=>navigator.onLine&&!(mode==='demo'&&config.offline)
 function toast(msg){
  if(dialog.open){
@@ -67,7 +67,7 @@ function settings(){
  if(!api.mock)add('등록 해제',async()=>{
   if(!confirm('기기 등록 정보와 오늘 캐시를 지울까요? 전송 대기 중인 입력은 남아요.'))return
   clearTimeout(retryTimer)
-  await set('auth',null);await set('live-today',null)
+  await unregister(session)
   history.replaceState(null,'',location.pathname+'#input');location.reload()
  })
  add('닫기',close)
@@ -688,14 +688,15 @@ async function status(root){
  }
 }
 async function loadToday(){
- const key=mode+'-today'
+ const cache=value=>mode==='live'?liveToday(session,value):
+  value===undefined?get('demo-today'):set('demo-today',value)
  try{
   if(online()){
    const {model}=await api.today()
-   await set(key,{model,at:stamp()});return {model}
+   await cache({model,at:stamp()});return {model}
   }
  }catch(e){if(e.code==='unauthorized'||e.code==='version')throw e}
- const cached=await get(key)
+ const cached=await cache()
  if(!cached)throw Error('저장된 오늘 정보가 없어요')
  return cached
 }
@@ -782,15 +783,15 @@ async function start(){
  const auth=registration(location.href,path=>history.replaceState(null,'',path))
  await open()
  if(auth&&!preview){
-  await set('live-today',null)
-  await set('auth',auth)
+  await register(auth)
  }
  const stored=await get('auth')
  mode=stored&&!preview?'live':'demo'
  if(mode==='demo'){
   try{config=JSON.parse(localStorage.getItem('demo-settings')||'{}')||{}}catch{config={}}
  }
- api=client(mode==='live'?stored:null,config)
+ session=mode==='live'?stored:null
+ api=client(session,session?{checkRegistration}:config)
  q=queue(mode,api,async (r,row)=>{
   if(receipt?.rid===row.rid){
    receipt.complete=true
@@ -807,7 +808,7 @@ async function start(){
   if(!next||preview)return render()
   clearTimeout(retryTimer);authError=true
   try{
-   await set('live-today',null);await set('auth',next)
+   await register(next)
    location.reload()
   }catch{render()}
  })

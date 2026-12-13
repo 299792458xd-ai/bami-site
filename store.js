@@ -21,6 +21,50 @@ function run(name,method,...args){
 }
 export const get=k=>run('settings','get',k)
 export const set=(k,v)=>v==null?run('settings','delete',k):run('settings','put',v,k)
+export function sameRegistration(active,expected){
+ return !!active&&!!expected&&active.key===expected.key&&active.api===expected.api&&active.session===expected.session
+}
+function unauthorized(){
+ return Object.assign(Error('다시 등록 필요'),{code:'unauthorized'})
+}
+export async function checkRegistration(expected){
+ if(!sameRegistration(await get('auth'),expected))throw unauthorized()
+}
+// Keep the registration check and its cache operation in one IndexedDB transaction.
+function settings(expected,write,apply){
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('settings',write?'readwrite':'readonly')
+  const store=tx.objectStore('settings'),auth=store.get('auth')
+  let result,stale=false
+  auth.onsuccess=()=>{
+   if(expected!==undefined&&!sameRegistration(auth.result,expected)){
+    stale=true
+    tx.abort()
+    return
+   }
+   result=apply(store)
+  }
+  tx.oncomplete=()=>resolve(result?.result)
+  tx.onabort=()=>reject(stale?unauthorized():tx.error)
+ })
+}
+export function register(next){
+ const active={...next,session:crypto.randomUUID()}
+ return settings(undefined,true,store=>{
+  store.delete('live-today')
+  store.put(active,'auth')
+ })
+}
+export function unregister(expected){
+ return settings(expected??null,true,store=>{
+  store.delete('live-today')
+  store.delete('auth')
+ })
+}
+export function liveToday(expected,value){
+ return settings(expected??null,value!==undefined,store=>value===undefined
+  ?store.get('live-today'):store.put(value,'live-today'))
+}
 export function queue(mode,api,changed,auth){
  const list=async()=>(await run('queue','getAll')).filter(x=>x.mode===mode)
  const add=async text=>{
@@ -37,7 +81,7 @@ export function queue(mode,api,changed,auth){
    const {rid,at,text}=row
    if(mode==='live'){
     const active=await get('auth')
-    if(!active||active.key!==auth?.key||active.api!==auth?.api)return
+    if(!sameRegistration(active,auth))throw unauthorized()
     // Recheck the deployment even for requests accepted before a restart.
     if(!checked){await api.inbox();checked=true}
    }
