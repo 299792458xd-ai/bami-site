@@ -30,6 +30,8 @@ test('모의 요청 전 종류',async()=>{
  await api.placeSave({id:'a:demo',alias:'예시'});await api.placeRemove({alias:'예시'})
  const {id}=(await api.find({filter:'eat'})).results[0]
  await api.eatPick({ids:[id,'m:88']});await api.eatFinal({id});await assert.rejects(api.bookmark({id,on:true}));await api.status()
+ await api.range({from:'2026-12-01',to:'2026-12-31'});await api.records({q:'수학'});await api.recordUndo({row:8})
+ await api.report({period:'week'});await api.placeMode({alias:'집',mode:'walk'});await api.settings({set:{walk:true}})
  assert.deepEqual(new Set(api.mock.history.map(h=>h.action)),new Set(actions))
 })
 test('인증 실패 및 오프라인',async()=>{

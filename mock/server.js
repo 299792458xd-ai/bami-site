@@ -10,15 +10,26 @@ const meals=[
  {id:'ph:12',type:'pharmacy',name:'동탄 온누리약국',openNow:true,until:'23:00',walkMin:7,km:0.4,links:[]}]
 const model={
  buys:[{row:2,label:'연필'}],books:[{row:2,label:'예시 교재',status:'필요'}],
- plan:[{key:'sample',label:'예시 계획'}],recent:[{row:2,kind:'기록',text:'예시 메모'}],
+ plan:[{key:'kor2',label:'국어 비문학 2지문'},{key:'rev3',label:'복습 3문제'},{key:'math4',label:'수학 대수 FOUNDATION 4강',done:true},{key:'eng40',label:'영어 단어 40개',done:true}],recent:[{row:2,kind:'기록',text:'예시 메모'}],
  day:{ymd:'2026-12-10'},weather:{ok:true,summary:'맑음 4° / 12°'},morning:['미세먼지 좋음 · 특보·공휴일 없음'],
- events:{today:[{title:'대치동 학원',time:'18:00',end:'20:00',place:'학원'},{title:'수면 계획 (기상까지 포함)',time:'01:00',end:'07:00'}],tomorrow:[]},
+ events:{today:[{title:'대치동 학원',time:'18:00',end:'20:00',place:'학원',bami:true,leave:{time:'17:15',how:'차 38분',walk:false}},{title:'수면 계획 (기상까지 포함)',time:'01:00',end:'07:00'}],tomorrow:[{title:'수업',time:'09:30',end:'12:00'},{title:'헬스장 운동',time:'19:00',end:'20:00',place:'헬스장'}]},
+ night:{day:'2026-12-11',confirmed:false},suggest:['저녁 전 30분 비어요. 영어 단어 복습을 넣을까요?','물을 아직 1잔만 마셨어요'],warnings:[],
  todos:[{row:1,label:'아침 물 500ml & 비타민',done:true,sub:'08:10'},{row:2,label:'영어 단어 40개 복습',sub:'공부'},{row:3,label:'체중 재고 기록하기',sub:'몸'}],
  study:{dday:340,lag:[{subject:'수학',course:'미적분',lag:3},{subject:'영어',course:'수능특강',lag:1}],progress:[{row:2,label:'뉴런 미적분',current:13,total:24},{row:3,label:'2027 수능특강 영어',current:3,total:20}],todayDone:['국어 독서 1강']},
  reviewItems:[{row:3,label:'미적분 치환적분 3문제'}],diet:{kcal:1420,protein:98},body:{target:{kcal:2100,protein:[140,160]}},weightTrend:{last:71.4,diff7:-0.4},life:{sleep:'7시간 10분',workout:['어제 걷기 30분']}}
 export function mockServer(options={}){
  const history=[],results=new Map(),data=structuredClone(model),food=structuredClone(meals)
- const places=[{alias:'집',name:'경기도 화성시 동탄순환대로 21길'},{alias:'헬스장',name:demo.address.name},{alias:'학원',name:'서울시 강남구 도곡로 405'}]
+ const places=[{alias:'집',name:'경기도 화성시 동탄순환대로 21길',mode:'car'},{alias:'헬스장',name:demo.address.name,mode:'walk'},{alias:'학원',name:'서울시 강남구 도곡로 405',mode:'car'}]
+ const settings={review:true,trip:true,walk:false}
+ const log=[
+  {row:9,at:'2026-12-10 20:10:00',text:'저녁 닭가슴살 샐러드',kind:'식단',memo:'[식단] 380 kcal',src:'웹',rid:'demo0003'},
+  {row:8,at:'2026-12-10 18:40:00',text:'수학 대수 4강 들었어',kind:'공부',memo:'[공부] 수학 대수 4강',src:'시리',rid:''},
+  {row:7,at:'2026-12-10 07:05:00',text:'어제 11시에 자서 7시 기상',kind:'수면',memo:'[수면] 8시간',src:'시리',rid:''},
+  {row:6,at:'2026-12-09 21:00:00',text:'체중 71.4',kind:'체중',memo:'[체중] 71.4kg',src:'시리',rid:''},
+  {row:5,at:'2026-12-09 19:30:00',text:'걷기 30분',kind:'운동',memo:'[운동] 걷기 30분',src:'웹',rid:''},
+  {row:4,at:'2026-12-08 22:10:00',text:'토요일 오후 3시 치과',kind:'일정',memo:'[되돌림 12-08 22:15] [일정] 치과',src:'웹',rid:'',undone:true},
+  {row:3,at:'2026-12-08 08:00:00',text:'영어 단어 40개',kind:'공부',memo:'[공부] 영어',src:'시리',rid:''},
+  {row:2,at:'2026-12-07 13:00:00',text:'연필 사기',kind:'구매',memo:'[구매] 연필',src:'시리',rid:''}]
  const picks=new Map()
  const items=[
  {rid:'demo0001',text:gym,at:'2026-12-10 20:21',status:'초안',need:'conflict',why:"기존 '저녁 식사'와 겹쳐요"},
@@ -109,10 +120,11 @@ export function mockServer(options={}){
     return done
    }
    case 'night':{
+    if(p.confirm===true)data.night.confirmed=true
     const before=data.todos.length
     data.todos=data.todos.filter(x=>x.done||!p.carry.includes(x.row))
     const moved=before-data.todos.length
-    return {moved,message:moved+'건 내일로'}
+    return {moved,confirmed:p.confirm===true,message:moved+'건 내일로'+(p.confirm===true?' · 계획 확정':'')}
    }
    case 'places':return {places}
    case 'placeSearch':case 'placeHere':return {results:[{...demo.address,type:'address'},...places.map((x,i)=>({name:x.name,id:'k:'+i,type:'place'}))].filter(x=>!p.q||x.name.includes(p.q))}
@@ -121,11 +133,60 @@ export function mockServer(options={}){
     if(action==='placeSave'&&!name)return invalid
     const i=places.findIndex(x=>x.alias===p.alias)
     if(i>=0)places.splice(i,1)
-    if(action==='placeSave')places.push({alias:p.alias,name,type:id.startsWith('k:')?'place':'address'})
+    if(action==='placeSave')places.push({alias:p.alias,name,type:id.startsWith('k:')?'place':'address',mode:p.mode==='walk'?'walk':'car'})
     return done
    }
    case 'find':return {results:[...food,...places.map(x=>({name:x.alias,sub:x.name,type:'mine',id:'pl:'+x.alias}))].filter(x=>(p.filter==='all'||p.filter===x.type)&&(!p.q||p.q===demo.query||p.q===demo.query.replace('에서','')||p.q.split(/\s+/).every(w=>[x.name,x.area,x.sub,x.menu].join(' ').includes(w))))}
    case 'bookmark':return fail('아직 준비 중')
+   case 'range':{
+    const ok=/^\d{4}-\d\d-\d\d$/
+    if(!ok.test(p.from)||!ok.test(p.to)||p.to<p.from)return fail('기간이 이상해요')
+    const days={},start=Date.parse(p.from+'T00:00:00Z'),span=Math.round((Date.parse(p.to+'T00:00:00Z')-start)/864e5)+1
+    if(span>42)return fail('한 번에 42일까지만 볼 수 있어요')
+    for(let i=0;i<span;i++){
+     const d=new Date(start+i*864e5).toISOString().slice(0,10),dow=new Date(start+i*864e5).getUTCDay(),list=[]
+     if(d===data.day.ymd)list.push(...data.events.today.map(x=>({...x,date:d})))
+     else if([1,3,5].includes(dow))list.push({title:'대치동 학원',time:'18:00',end:'20:00',place:'학원',bami:true,date:d})
+     if(dow===2||dow===4)list.push({title:'헬스장 운동',time:'19:00',end:'20:00',place:'헬스장',date:d})
+     if(d.endsWith('-24'))list.unshift({title:'크리스마스 이브',allDay:true,date:d})
+     days[d]=list
+    }
+    return {from:p.from,to:p.to,days}
+   }
+   case 'records':{
+    const q=String(p.q||'').replace(/\s+/g,''),limit=Math.min(50,Number(p.limit)||30)
+    const hits=log.filter(x=>(!p.before||x.row<p.before)&&(!p.kind||x.kind===p.kind)&&(!p.from||x.at.slice(0,10)>=p.from)&&(!p.to||x.at.slice(0,10)<=p.to)&&(!q||(x.text+x.memo).replace(/\s+/g,'').includes(q)))
+    const items=hits.slice(0,limit).map(x=>({...x,undone:!!x.undone}))
+    return {items,more:hits.length>limit,next:items.at(-1)?.row||0}
+   }
+   case 'recordUndo':{
+    const x=log.find(x=>x.row===Number(p.row))
+    if(!x)return fail('없는 기록이에요')
+    if(x.undone)return fail('이미 되돌린 기록이에요')
+    x.undone=true;x.memo='[되돌림] '+x.memo
+    return {row:x.row,message:'↩️ 되돌림: '+x.kind+' '+x.text}
+   }
+   case 'report':{
+    const month=p.period==='month',end=p.end||data.day.ymd
+    const base=Date.parse(end+'T00:00:00Z'),dow=(new Date(base).getUTCDay()+6)%7
+    const iso=ms=>new Date(ms).toISOString().slice(0,10)
+    const from=month?end.slice(0,8)+'01':iso(base-dow*864e5)
+    const to=month?iso(Date.UTC(+end.slice(0,4),+end.slice(5,7),0)):iso(base+(6-dow)*864e5)
+    const k=month?4:1
+    return {period:month?'month':'week',from,to,
+     cur:{study:11*k,studyBy:{수학:5*k,영어:4*k,국어:2*k},workouts:3*k,workoutMin:150*k,sleepAvg:7.1,todoDone:9*k,todoAll:12*k,kcalAvg:1980,kcalDays:5*k,weight:{first:71.8,last:71.4,diff:-0.4}},
+     prev:{study:8*k,studyBy:{수학:4*k,영어:3*k,국어:1*k},workouts:2*k,workoutMin:90*k,sleepAvg:6.6,todoDone:7*k,todoAll:12*k,kcalAvg:2150,kcalDays:6*k}}
+   }
+   case 'placeMode':{
+    const x=places.find(x=>x.alias===p.alias)
+    if(!x||!['walk','car'].includes(p.mode))return invalid
+    x.mode=p.mode
+    return {message:'📍 '+x.alias+' '+(p.mode==='walk'?'도보':'차')+'로 계산'}
+   }
+   case 'settings':{
+    if(p.set)for(const k of Object.keys(settings))if(typeof p.set[k]==='boolean')settings[k]=p.set[k]
+    return {settings:{...settings},message:p.set?'설정 저장':''}
+   }
    case 'eatPick':{
     const list=food.filter(x=>x.type==='eat'&&p.ids.includes(x.id)).map(({id,name})=>({id,name}))
     if(list.length<2||list.length>10)return fail('2~10곳을 골라 주세요')

@@ -1,5 +1,5 @@
 import {mockServer} from './mock/server.js'
-export const actions='enqueue process result inbox today act places confirm hold discard undo retry night placeSearch placeHere placeSave placeRemove find eatPick eatFinal bookmark status'.split(' ')
+export const actions='enqueue process result inbox today act places confirm hold discard undo retry night placeSearch placeHere placeSave placeRemove find eatPick eatFinal bookmark status range records recordUndo report placeMode settings'.split(' ')
 export const stamp=()=>new Date(Date.now()+32400000).toISOString().slice(0,19).replace('T',' ')
 export function registration(href,replace){
  const url=new URL(href), params=new URLSearchParams(url.hash.slice(1))
@@ -39,7 +39,7 @@ export function client(auth,options={},transport=fetch,timeout=40000){
     return recovered
    }
    // Only retry reads and writes protected by a request ID.
-   if(!(action==='eatFinal'&&p.rid)&&!['enqueue','inbox','today','places','status','find','placeSearch','placeHere','result'].includes(action))throw Error('응답을 받지 못했어요. 처리 상태를 확인해 주세요.')
+   if(!(action==='eatFinal'&&p.rid)&&!['enqueue','inbox','today','places','status','find','placeSearch','placeHere','result','range','records','report'].includes(action))throw Error('응답을 받지 못했어요. 처리 상태를 확인해 주세요.')
    answer=await post(action,p)
   }
   if(auth&&options.checkRegistration)await options.checkRegistration(auth)
