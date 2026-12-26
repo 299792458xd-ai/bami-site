@@ -5,6 +5,7 @@ import {summary,nutrients,missing,mapUrl} from './model.js'
 import {demo} from './mock/server.js'
 import {$,h,ic,press,btn,card,head,row,checkIcon,seg,chip,toggleSwitch,empty,banner,meter,stagger,fold,
  sheet,closeSheet,sheetOpen,ask,toast,skeleton,setErrorHandler,todayYmd,addDays,dow,pretty,shortDay,ampm,num} from './ui.js'
+import {snap,flow,pop,shake,roll,morph} from './motion.js'
 
 // ── 상태 ──
 const S={api:null,q:null,mode:'demo',config:{},session:null,rows:[],model:null,todayAt:null,cachedView:false,authError:false,
@@ -49,7 +50,16 @@ function frame({title,meta,segEl}){
  const top=h('header.top',
   h('div.bar',h('a.brand',{href:'#today'},h('span.logo',ic('pets')),'바미'),pill(),h('a.iconbtn.gear-m',{href:'#settings','aria-label':'설정'},ic('settings'))),
   h('div.title',h('h1',title),metaEl),segEl)
- const main=h('main.enter')
+ // 같은 화면을 다시 그리면 보던 내용을 그대로 두고, 다른 화면이면 가는 방향에서 살짝 들어옴
+ const old=$('.page',app),same=!!old&&S.shown===S.route&&!!$('main .card',old),order=[...TABS.map(t=>t[0]),'settings']
+ const a=order.indexOf(TAB_OF[S.shown]||'settings'),b=order.indexOf(TAB_OF[S.route]||'settings')
+ const main=h('main'+(same?'.still':old?'.enter':''),{style:a===b?null:'--from:'+(b>a?28:-28)+'px'})
+ if(same){
+  S.was=snap(old);for(const x of old.querySelectorAll('.fresh'))x.classList.remove('fresh')
+  S.keep=[...$('main',old).childNodes];$('h1',top).textContent=$('h1',old).textContent
+  const m=$('.title',old).lastChild;metaEl.className=m.className;metaEl.append(...m.childNodes)
+ }else S.was=S.keep=null
+ S.shown=S.route
  const page=h('div.page',top,main)
  app.replaceChildren(page,tabs())
  document.title='바미 · '+title
@@ -58,15 +68,28 @@ function frame({title,meta,segEl}){
 const navSeg=items=>seg(items,S.route,route=>{location.hash=route})
 const recordSeg=()=>navSeg([['records','기록'],['report','리포트'],['body','공부·몸']])
 const todaySeg=()=>navSeg([['today','오늘'],['calendar','달력']])
+/** 조건을 바꿔 다시 찾는 동안: 앞 결과를 흐리게 남김 (처음이면 null) */
+function keptList(){
+ const el=S.keep?.map(n=>n.querySelector?.('.results')).find(Boolean)
+ if(el){el.classList.add('wait');el.inert=true}
+ return el||null
+}
+const ready=el=>{el.classList.remove('wait');el.inert=false}
+const fresh=el=>{stagger(el).classList.add('fresh');return el}
 /** 불러오는 동안 스켈레톤, 8초 넘으면 안내 */
 function loading(main,kind){
+ if(S.keep){main.replaceChildren(...S.keep);main.inert=true;main.setAttribute('aria-busy','true');return ()=>{main.inert=false;main.removeAttribute('aria-busy')}}
  const sk=skeleton(kind)
  const slow=setTimeout(()=>{if(sk.isConnected)sk.prepend(card({class:'tight'},h('div.head',h('span.body','불러오는 데 오래 걸려요'),S.todayAt?btn('저장된 화면 보기',()=>{S.preferCache=true;render()},'small ghost'):null)))},8000)
  main.replaceChildren(sk)
  return ()=>clearTimeout(slow)
 }
-function swap(main,...kids){main.replaceChildren(...kids.filter(Boolean));main.classList.remove('swap');void main.offsetWidth;main.classList.add('swap');return main}
+function swap(main,...kids){
+ main.replaceChildren(...kids.filter(Boolean))
+ if(S.was){main.classList.add('still');flow(main,S.was);S.was=S.keep=null;return main}
+ main.classList.remove('swap');void main.offsetWidth;main.classList.add('swap');return main}
 function problem(main,e,retry){
+ main.inert=false;main.classList.remove('wait')
  if(e?.code==='unauthorized'){S.authError=true;return render()}
  const offline=e instanceof TypeError||!online()
  main.replaceChildren(card({class:'soft-err'},h('div.head',h('h2',offline?'서버에 연결하지 못했어요':'불러오지 못했어요'),ic(offline?'cloud_off':'error')),
@@ -81,8 +104,8 @@ async function mutate(action,p={},opt={}){
  if(busy.has(key))return
  busy.add(key)
  try{
-  let r=await S.api[action](p)
-  if(action==='retry')r=await S.api.process({rid:p.rid})
+  const call=async()=>{const x=await S.api[action](p);return action==='retry'?S.api.process({rid:p.rid}):x}
+  const r=await (opt.btn?morph(opt.btn,call):call())
   await closeSheet()
   const lines=String(r.message||opt.done||'완료').split('\n')
   const undo=opt.undoRid&&!r.failed?()=>mutate('undo',{rid:opt.undoRid}):null
@@ -92,6 +115,13 @@ async function mutate(action,p={},opt={}){
   if(opt.render!==false)await render()
   return r
  }finally{busy.delete(key)}
+}
+
+/** 체크는 누르자마자 보이고, 서버가 거절하면 원래대로 */
+async function checkNow(e,job){
+ const r=e.currentTarget||e.target.closest('.row'),set=on=>{r.classList.toggle('done',on);$('.check',r).replaceWith(checkIcon(on));if(on)pop($('.check',r))}
+ set(true)
+ try{const res=await job();if(res?.failed)set(false)}catch(x){set(false);throw x}
 }
 
 // ── 오늘 데이터 (오프라인이면 저장본) ──
@@ -140,11 +170,11 @@ async function pageToday(){
   const done=plan.filter(p=>p.done).length
   left.append(card(head('오늘 공부 계획',done+' / '+plan.length+' 완료'),meter(done/plan.length),
    h('div.rows',...plan.map(p=>row({lead:checkIcon(p.done),title:p.label,sub:p.sub||null,done:p.done,
-    onclick:p.done?null:()=>mutate('act',{type:'plan',key2:p.key},{done:'계획 체크'})})))))
+    onclick:p.done?null:e=>checkNow(e,()=>mutate('act',{type:'plan',key2:p.key},{done:'계획 체크'}))})))))
  }
  left.append(card(head('할 일',count),
   todos.length?h('div.rows',...todos.map(t=>row({lead:checkIcon(t.done),title:t.label,sub:t.sub||(t.late?'기한 지남':null),done:t.done,
-   onclick:t.done?null:()=>mutate('act',{type:'todo',row:t.row})}))):empty('check_circle','남은 할 일이 없어요')))
+   onclick:t.done?null:e=>checkNow(e,()=>mutate('act',{type:'todo',row:t.row}))}))):empty('check_circle','남은 할 일이 없어요')))
  const reviews=(m.reviewItems||[]).filter(x=>!x.done)
  if(reviews.length)left.append(card(head('오늘 복습',reviews.length+'건'),h('div.rows',...reviews.map(x=>h('div.row',ic('menu_book'),h('span.txt',h('b',x.label)),gradeBtns(x))))))
 
@@ -172,7 +202,7 @@ async function pageToday(){
  const nightRows=h('div.rows',...open.map(t=>{
   const r=row({lead:checkIcon(false),title:t.label,sub:t.late?'기한 지남':null,onclick:()=>{
    pick.has(t.row)?pick.delete(t.row):pick.add(t.row)
-   r.querySelector('.check').replaceWith(checkIcon(pick.has(t.row)));r.setAttribute('aria-pressed',String(pick.has(t.row)))}})
+   r.querySelector('.check').replaceWith(checkIcon(pick.has(t.row)));if(pick.has(t.row))pop(r.querySelector('.check'));r.setAttribute('aria-pressed',String(pick.has(t.row)))}})
   r.setAttribute('aria-pressed','false');return r}))
  right.append(card(head('밤 정리',confirmed?h('span.tag.green',ic('check'),'내일 계획 확정됨'):open.length?'남은 할 일 '+open.length+'건':''),
   open.length?h('p.meta','내일로 넘길 할 일을 골라 주세요'):h('p.body','남은 할 일이 없어요'),open.length?nightRows:null,
@@ -237,7 +267,7 @@ async function pageInput(){
  field.oninput=()=>{S.draftText=field.value;counter.textContent=field.value.length+' / 500'}
  const send=btn('보내기',async()=>{
   const text=field.value.trim()
-  if(!text)return field.focus()
+  if(!text){shake(field);return field.focus()}
   let item
   try{item=await S.q.add(text)}catch(e){if(e.code==='unauthorized')return toast('등록이 바뀌었어요. 문장을 복사한 뒤 다시 열어 주세요',{iconName:'error'});throw e}
   if(field.value.trim()===text){field.value=S.draftText='';counter.textContent='0 / 500'}
@@ -293,15 +323,26 @@ async function pageInbox(){
  const badge=$('.tab[href="#inbox"]');badge?.querySelector('.count')?.remove();if(list.length)badge?.append(h('span.count',list.length))
  const recent=doneRows.length?card(head('최근 처리됨'),h('div.rows',...doneRows.map(r=>row({title:r.text,sub:r.summary||r.kind||'',trail:btn('되돌리기',undoAsk(r.rid),'small')})))):null
  if(!list.length)return swap(f.main,h('div.cols',h('div.col',card(empty('inbox','확인할 항목이 없어요','보낸 입력은 처리되면 여기에 모여요',btn('바미에게 말하기',()=>location.hash='input','small')))),h('div.col',recent)))
+ const again=!!S.was   // 하나를 처리한 뒤: 남은 항목을 다 받고 한 번에 바꿈 (뼈대로 안 바뀌게)
+ if(again)f.main.inert=true
  if(wide.matches){
   const cur=list.find(r=>r.rid===S.sel.inbox)||list[0]
   const nav=card(head('확인할 입력',list.length+'건'),h('div.rows',...list.map(r=>row({title:r.text,sub:ampm(r.at)+(r.why?' · '+r.why:''),trail:statusTag(r.status),
    cls:r.rid===cur.rid?'sel':'',onclick:()=>{S.sel.inbox=r.rid;render()}}))))
-  const pane=h('div.col.sticky',...skeleton('inbox').children)
+  const first=again?await detail(cur,id):null
+  if(id!==S.gen)return
+  const pane=h('div.col.sticky',...(first||skeleton('inbox').children))
   swap(f.main,h('div.cols.list',h('div.col',nav,recent),pane))
+  if(first){f.main.inert=false;return}
   const kids=await detail(cur,id);if(id===S.gen)pane.replaceChildren(...stagger(h('div',...kids)).children)
  }else{
   const col=h('div.col')
+  if(again){
+   const all=await Promise.all(list.map(r=>detail(r,id)))
+   if(id!==S.gen)return
+   col.append(...all.map(k=>h('div.col',...k)));if(recent)col.append(recent)
+   swap(f.main,col);f.main.inert=false;return
+  }
   swap(f.main,col)
   for(const r of list){const g=h('div.col',card(h('div.sk.h24.w70'),h('div.sk.h13.w45')));col.append(g);detail(r,id).then(k=>{if(id===S.gen)g.replaceChildren(...k)}).catch(fail)}
   if(recent)col.append(recent)
@@ -322,12 +363,12 @@ async function detail(r,id){
  return draftView(r,res.items,discard)
 }
 function draftView(r,items,discard){
- const {rid}=r,picks={},conflicts={},skip=[],payload={rid,picks,conflicts,skip},multi=items.length>1
+ const {rid}=r,picks={},conflicts={},skip=[],boxes=new Map(),payload={rid,picks,conflicts,skip},multi=items.length>1
  const when=x=>[x.date,[x.time,x.end].filter(Boolean).join('~'),x.place].filter(Boolean).join(' · ')
  const out=[card(head(r.status==='보류'?'보류한 입력':'바미가 이해한 내용',items.length+'건'),h('p.quote',r.text),
   r.status==='보류'?h('p.note','지난 일정은 확정할 때 빠져요. 입력 위치는 1시간 뒤 집 기준으로 바뀌어요.'):null)]
- const save=btn('',null,'primary wide')
- const caption=()=>{save.textContent=skip.length===items.length?'모두 뺐어요 · 버리기':'확정 '+(items.length-skip.length)+'건'}
+ const label=h('span'),save=btn(label,null,'primary wide')
+ const caption=()=>roll(label,label.textContent,skip.length===items.length?'모두 뺐어요 · 버리기':'확정 '+(items.length-skip.length)+'건')
  const radios=(opts,onpick)=>h('div.stack',...opts.map(([value,label,sub])=>{
   const b=h('button.radio',{type:'button','aria-pressed':'false'},h('span.txt',h('b',label),sub?h('small',sub):null))
   press(b,()=>{onpick(value);for(const x of b.parentNode.children)x.setAttribute('aria-pressed',String(x===b))});return b}))
@@ -349,16 +390,17 @@ function draftView(r,items,discard){
     box.classList.toggle('out',i<0);t.textContent=i<0?'다시 넣기':'이 항목 빼기';caption()},'ghost small')
    box.append(t)
   }
-  out.push(box)
+  boxes.set(n,box);out.push(box)
  }
  caption()
  press(save,async()=>{
   if(skip.length===items.length)return discard()
   const need=missing(items,payload)
+  if(need.length){shake(boxes.get(need[0]));boxes.get(need[0])?.scrollIntoView({block:'nearest',behavior:'smooth'})}
   if(need.length)return toast(need.map(n=>items.findIndex(x=>x.n===n)+1).join(', ')+'번째 항목을 먼저 골라 주세요',{iconName:'error'})
   const change=items.some(it=>!skip.includes(it.n)&&(['move','cancel'].includes(it.op)||['move','cancel'].includes(conflicts[it.n])))
   if(change&&!await ask('기존 일정을 옮기거나 취소할까요?','이 변경은 되돌리기로 되돌리지 못해요.','확정'))return
-  await mutate('confirm',payload,{undoRid:rid})
+  await mutate('confirm',payload,{undoRid:rid,btn:save})
  })
  out.at(-1).append(h('div.btns',r.status==='보류'?null:btn('보류',()=>mutate('hold',{rid})),btn('버리기',discard,'danger'),save))
  return out
@@ -373,7 +415,7 @@ async function pageRecords(){
  const filters=card(h('div.searchbox',ic('search'),field),
   h('div.chips',...KINDS.map(k=>chip(k,st.kind===k,()=>{st.kind=k;render()}))),
   h('div.chips',...[['all','전체 기간'],['7','7일'],['30','30일']].map(([v,l])=>chip(l,st.span===v,()=>{st.span=v;render()},v==='all'?null:'event'))))
- const listCol=h('div.col',skeleton('list'))
+ const listCol=keptList()||h('div.col.results',skeleton('list'))
  swap(f.main,h('div.cols.list',h('div.col.sticky',filters,card({class:'tight'},h('p.note','고치기는 되돌린 뒤 고친 문장을 새로 보내요. 다시 넣기는 원문을 새 입력으로 보내요. 모두 대기에서 확정해야 들어가요.'))),listCol))
  const p={q:st.q||undefined,kind:st.kind==='전체'?undefined:st.kind,from:st.span==='all'?undefined:addDays(todayYmd(),-(+st.span-1)),limit:30}
  let items=[],more=false,next=0
@@ -383,9 +425,9 @@ async function pageRecords(){
   items=items.concat(r.items);more=r.more;next=r.next;draw()
  }
  function draw(){
-  f.metaEl.textContent=items.length+(more?'+':'')+'건'
+  roll(f.metaEl,f.metaEl.textContent,items.length+(more?'+':'')+'건');ready(listCol)
   const tidy=m=>m.replace(/^(\[[^\]]*\]\s*)+/,'')
-  listCol.replaceChildren(items.length?card(stagger(h('div.rows',...items.map(x=>row({
+  listCol.replaceChildren(items.length?card(fresh(h('div.rows',...items.map(x=>row({
    title:x.text,sub:[shortDay(x.at.slice(0,10))+' '+x.at.slice(11,16),x.src,tidy(x.memo)].filter(Boolean).join(' · '),
    trail:x.undone?h('span.tag','되돌림'):h('span.tag.blue',x.kind||'기록'),onclick:()=>recordSheet(x)})))),
    more?btn('더 보기',load,'ghost'):null):card(empty('search_off','찾는 기록이 없어요','검색어나 기간을 바꿔 보세요')))
@@ -510,11 +552,11 @@ async function pageFind(){
  function menuSheet(){sheet('메뉴',...cuisines.map(([name,list])=>h('div.stack',h('h3',name),h('div.chips',{style:'flex-wrap:wrap'},...list.map(x=>chip(x,st.menu===x,()=>{st.menu=st.menu===x?'':x;closeSheet().then(again)}))))))}
  function ratingSheet(){sheet('내 평점',...[[0,'전체'],[0.5,'평가한 곳'],[3.5,'3.5 이상'],[4,'4.0 이상'],[4.5,'4.5 이상']].map(([v,l])=>btn(l,()=>{st.rating=v;closeSheet().then(render)},st.rating===v?'primary':'')))}
  function orderSheet(){sheet('정렬',...['추천순','평점순','내 평점순','가까운순'].map(v=>btn(v,()=>{st.order=v;closeSheet().then(render)},st.order===v?'primary':'')))}
- const listCol=h('div.col'),detailCol=h('div.col.sticky')
+ const was=S.was,cached=!!st.results,listCol=(!cached&&keptList())||h('div.col.results'),detailCol=h('div.col.sticky')
  swap(f.main,top,h('div.cols.list',listCol,wide.matches?detailCol:null))
- if(!st.q&&!st.near&&!['mine','pharmacy'].includes(st.filter)){listCol.append(card(empty('search','지역과 메뉴를 입력하거나 내 주변을 눌러 주세요')));return}
+ if(!st.q&&!st.near&&!['mine','pharmacy'].includes(st.filter)){ready(listCol);listCol.replaceChildren(card(empty('search','지역과 메뉴를 입력하거나 내 주변을 눌러 주세요')));return}
  if(!st.results){
-  listCol.append(skeleton('list'))
+  if(!listCol.children.length)listCol.append(skeleton('list'))
   try{
    const coords=st.near||st.filter==='pharmacy'?await coordinates():{}
    const q=searchTerms(st.q||'',st.filter==='eat'?st.menu:'',st.near&&st.filter==='eat')
@@ -523,11 +565,12 @@ async function pageFind(){
   if(id!==S.gen)return
  }
  const list=st.filter==='eat'?filtered(st.results.results.filter(x=>!st.protein||x.protein>=25),st):st.results.results
- f.h1.textContent=({eat:'외식',pharmacy:'문 연 약국',mine:'내 장소',all:'검색 결과'})[st.filter]+' '+list.length+'곳'
+ ready(listCol)
+ roll(f.h1,f.h1.textContent,({eat:'외식',pharmacy:'문 연 약국',mine:'내 장소',all:'검색 결과'})[st.filter]+' '+list.length+'곳')
  if(!list.length)return listCol.replaceChildren(card(empty('search_off','조건에 맞는 곳이 없어요',st.results.message||'필터를 하나 빼 보세요',
   btn('필터 지우기',()=>{Object.assign(st,{menu:'',rating:0,parking:false,protein:false,date:''});again()},'small'))))
  const cur=list.find(x=>x.id===st.cur)||list.find(x=>x.type!=='mine')||list[0]
- listCol.replaceChildren(...(st.results.message?[banner('grey','error',st.results.message)]:[]),stagger(h('div.col',...list.map(x=>placeCard(x,x===cur&&wide.matches)))))
+ listCol.replaceChildren(...(st.results.message?[banner('grey','error',st.results.message)]:[]),(cached?stagger:fresh)(h('div.col',...list.map(x=>placeCard(x,x===cur&&wide.matches)))))
  if(wide.matches&&cur.type!=='mine')detailCol.append(placeDetail(cur))
  const n=st.picked.size
  if(n)listCol.append(card({class:'focus'},h('div.head',h('h2','후보 '+n+'곳 고름'),h('div.btns',btn('비우기',()=>{st.picked.clear();render()},'small ghost'),
@@ -535,6 +578,7 @@ async function pageFind(){
    if(n<2)return toast('후보를 두 곳 이상 골라 주세요',{iconName:'error'})
    const {pickId,items}=await S.api.eatPick({ids:[...st.picked]})
    sheet('한 곳을 골라 주세요',...items.map(x=>btn(x.name,()=>mealSheet(x,pickId))))},'small primary')))))
+ if(cached)flow(listCol,was)
  function open(x){if(wide.matches){st.cur=x.id;render()}else sheet(x.name,placeDetail(x))}
  function placeCard(x,selected){
   if(x.type==='mine')return card({class:'tight'},row({lead:ic('location_on'),title:x.name,sub:x.sub}))

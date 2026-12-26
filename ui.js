@@ -1,6 +1,7 @@
 // 화면 부품: 요소 만들기, 카드·행·버튼, 바텀시트, 토스트, 스켈레톤, 한국 날짜
 import {icon} from './icons.js'
 import {stamp} from './api.js'
+import {slide,slideFrom,sheetDrag} from './motion.js'
 
 export {icon}
 export const $=(s,e=document)=>e.querySelector(s)
@@ -60,12 +61,17 @@ export function row({title,sub,lead,trail,done,onclick,cls=''}){
 }
 export const checkIcon=on=>h('span.check'+(on?'.on':''),ic(on?'check_circle':'radio_button_unchecked'))
 export function seg(options,current,onpick){
- const s=h('div.seg',{role:'group'})
+ const s=h('div.seg',{role:'group'}),key=options.map(o=>o[0]).join()
  for(const [value,label] of options){
-  const b=h('button',{type:'button','aria-pressed':String(value===current)},label)
-  press(b,async()=>{for(const x of s.children)x.setAttribute('aria-pressed',String(x===b));await onpick(value)})
+  const b=h('button',{type:'button','aria-pressed':String(value===current)},h('span.th',{'aria-hidden':'true'}),h('span',label))
+  press(b,async()=>{
+   const old=[...s.children].findIndex(x=>x.getAttribute('aria-pressed')==='true')
+   if(s.children[old]!==b){slideFrom(key,old);for(const x of s.children)x.setAttribute('aria-pressed',String(x===b));slide(s,key)}
+   await onpick(value)
+  })
   s.append(b)
  }
+ slide(s,key)
  return s
 }
 export function chip(label,on,fn,iconName){
@@ -100,7 +106,8 @@ export function fold(headEl,bodyEl,open=false){
 const dialog=()=>$('dialog.sheet')
 export function sheet(title,...kids){
  const d=dialog()
- d.classList.remove('closing')
+ d.classList.remove('closing');d.style.cssText=''
+ sheetDrag(d,closeSheet)
  d.replaceChildren(h('div.grab'),h('div.stack',h('div.head',h('h2',title),h('button.iconbtn',{type:'button','aria-label':'닫기',onclick:()=>closeSheet()},ic('close'))),...kids))
  d.setAttribute('aria-label',title)
  if(!d.open)d.showModal()
@@ -108,12 +115,13 @@ export function sheet(title,...kids){
  d.oncancel=e=>{e.preventDefault();closeSheet()}
  return d.lastChild
 }
-export function closeSheet(){
+export function closeSheet(dragged){
  const d=dialog()
  if(!d?.open)return Promise.resolve()
  return new Promise(res=>{
-  d.classList.add('closing')
-  const done=()=>{d.classList.remove('closing');if(d.open)d.close();res()}
+  if(dragged!==true)d.classList.add('closing')
+  const done=()=>{d.classList.remove('closing');if(d.open)d.close();d.style.cssText='';res()}
+  if(dragged===true)return setTimeout(done,200)
   d.addEventListener('animationend',done,{once:true});setTimeout(done,260)
  })
 }

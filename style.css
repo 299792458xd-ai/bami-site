@@ -6,7 +6,7 @@
  --toast:#191F28;--toast-ink:#FFFFFF;--tabbar:rgba(255,255,255,.85);
  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:24px;
  --ease:cubic-bezier(.22,1,.36,1);--ease-in:cubic-bezier(.4,0,1,1);
- --t-press:120ms;--t-state:160ms;--t-page:220ms;--t-sheet:300ms;--t-expand:260ms;
+ --t-press:160ms;--t-state:160ms;--t-page:220ms;--t-sheet:300ms;--t-expand:260ms;
  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
  color-scheme:light;
 }
@@ -114,8 +114,10 @@ h3{font-size:16px;line-height:22px;font-weight:700}
 .btn.small{min-height:36px;padding:6px 12px;font-size:13px;border-radius:var(--r-md)}
 .btn:disabled,.btn[aria-disabled=true]{opacity:.45;cursor:default}
 .btn[aria-busy=true]{opacity:.6}
-.btn:active:not(:disabled),.row:active,.chip:active,.tab:active,.iconbtn:active{transform:scale(.97)}
-.row,.chip,.tab,.iconbtn{transition:transform var(--t-press) var(--ease),background var(--t-state) var(--ease)}
+/* 눌림: 맛집사이트와 같게 0.9, 가로로 꽉 찬 것은 0.95 */
+.btn:active:not(:disabled),.chip:active,.tab:active,.iconbtn:active,.day:active{transform:scale(.9)}
+.btn.wide:active:not(:disabled),button.row:active,.radio:active{transform:scale(.95)}
+.row,.chip,.tab,.iconbtn,.day,.radio{transition:transform var(--t-press) var(--ease),background var(--t-state) var(--ease)}
 .soon{font-size:11px;font-weight:700;color:var(--muted);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
 .disabled{opacity:.45;pointer-events:none}
 .readonly main button,.readonly main input{pointer-events:none;opacity:.5}
@@ -125,10 +127,12 @@ h3{font-size:16px;line-height:22px;font-weight:700}
 .chip{flex:none;min-height:36px;padding:6px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:14px;font-weight:600;color:var(--body);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .chip .glyph{width:16px;height:16px}
 .chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--card)}
-.seg{display:flex;background:var(--bg);border-radius:var(--r-md);padding:4px;gap:4px}
-.seg button{flex:1;min-height:36px;border-radius:var(--r-sm);font-size:14px;font-weight:600;color:var(--muted);transition:background var(--t-state) var(--ease),color var(--t-state)}
-.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.06)}
-@media (min-width:768px){.top .seg{background:var(--card)}.top .seg button[aria-pressed=true]{background:var(--blue-soft);color:var(--blue-ink);box-shadow:none}}
+.seg{isolation:isolate;display:flex;background:var(--bg);border-radius:var(--r-md);padding:4px;gap:4px}
+.seg button{position:relative;flex:1;min-height:36px;border-radius:var(--r-sm);font-size:14px;font-weight:600;color:var(--muted);transition:color var(--t-state)}
+.seg .th{position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.06);transform-origin:left center;visibility:hidden}
+.seg button[aria-pressed=true]{color:var(--ink)}
+.seg button[aria-pressed=true] .th{visibility:visible}
+@media (min-width:768px){.top .seg{background:var(--card)}.top .seg button[aria-pressed=true]{color:var(--blue-ink)}.top .seg .th{background:var(--blue-soft);box-shadow:none}}
 .tag{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;background:var(--bg);color:var(--body);white-space:nowrap}
 .tag.blue{background:var(--blue-soft);color:var(--blue-ink)}.tag.red{background:var(--err-soft);color:var(--err-ink)}.tag.green{background:var(--ok-soft);color:var(--ok)}.tag.amber{background:var(--warn-soft);color:var(--warn)}
 .field{width:100%;min-height:48px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--card);padding:12px 14px;outline:none;transition:border-color var(--t-state)}
@@ -197,9 +201,20 @@ textarea.field{min-height:132px;resize:vertical;line-height:1.55}
 
 /* 화면 전환·목록 차례 등장 (40ms, 최대 6개) */
 .enter{animation:pageIn var(--t-page) var(--ease) both}
-@keyframes pageIn{from{opacity:0;transform:translateY(8px)}}
+@keyframes pageIn{from{opacity:0;transform:translateX(var(--from,0px)) translateY(var(--rise,0px))}}
 .stagger>*{animation:itemIn var(--t-page) var(--ease) both;animation-delay:calc(min(var(--i,0),5) * 40ms)}
 @keyframes itemIn{from{opacity:0;transform:translateY(6px)}}
+/* 같은 화면을 다시 그릴 때는 전체가 다시 뜨지 않음 (motion.js flow가 바뀐 줄만 옮김) */
+.still .stagger:not(.fresh)>*{animation:none}
+.results{transition:opacity var(--t-state)}.results.wait{opacity:.5}
+.page,main{overflow-x:clip}
+.card{transition:opacity var(--t-state)}
+/* 저장 버튼: 로딩 → 체크 (motion.js morph) */
+.morph-hold{display:grid;place-items:center;flex:none;max-width:100%}
+.btn.morph{padding:0;min-width:0;flex:none;border-radius:999px;overflow:hidden;opacity:1;transition:width 220ms var(--ease),border-radius 220ms var(--ease)}
+.spin{width:20px;height:20px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin 800ms linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+dialog.sheet .grab,dialog.sheet .stack>.head{touch-action:none}
 .swap{animation:fade 200ms var(--ease) both}
 
 /* 바텀시트 (태블릿은 가운데 창) */
@@ -235,6 +250,7 @@ dialog.sheet::backdrop{background:rgba(0,0,0,.36)}
  .enter,.stagger>*,dialog.sheet[open],.toast{animation-name:fade!important}
  dialog.sheet.closing,.toast.out{animation-name:fadeOut!important}
  .sk::after{animation:none}
- .btn:active:not(:disabled),.row:active,.chip:active,.tab:active,.iconbtn:active{transform:none}
+ .btn:active:not(:disabled),.btn.wide:active:not(:disabled),button.row:active,.chip:active,.tab:active,.iconbtn:active,.day:active,.radio:active{transform:none}
+ .spin{animation-duration:800ms!important}
 }
 @keyframes fadeOut{to{opacity:0}}
